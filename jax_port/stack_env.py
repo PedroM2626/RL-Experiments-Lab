@@ -13,10 +13,12 @@ class StackVec:
     def __init__(self, game, num_envs, num_levels=200, seed=42, k=4,
                  distribution="easy"):
         from procgen import ProcgenGym3Env
+
+        from jax_port.procgen_kwargs import level_kwargs
         self.env = ProcgenGym3Env(num=num_envs, env_name=game,
-                                  num_levels=num_levels,
                                   distribution_mode=distribution,
-                                  rand_seed=seed)
+                                  rand_seed=seed,
+                                  **level_kwargs(distribution, num_levels))
         self.n, self.k = num_envs, k
         _, d, _ = self.env.observe()
         o = d["rgb"] if isinstance(d, dict) else d

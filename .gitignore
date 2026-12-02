@@ -42,3 +42,7 @@ Thumbs.db
 jax_port/results_grade/
 # follow-ups and partial runs (same rationale; conclusions live in the README)
 jax_port/results_followup/
+
+# per-process logs of the MARL control runs and the detached launchers
+jax_port/*.log.*
+jax_port/launch_*.out

@@ -51,8 +51,18 @@ def tv_max_pairwise(probs):
     return tv
 
 
+def stack_first_frame(obs, k):
+    """The observation a frame-stacked policy sees at an episode start: StackVec keeps the
+    newest frame last and zeros before it, laid out channel-major (c*k + t), so a probe that
+    fed one raw frame to a stack-k policy would not even have the right shape."""
+    n = obs.shape[0]
+    hist = np.zeros((n, k, 64, 64, 3), np.uint8)
+    hist[:, -1] = obs
+    return hist.transpose(0, 2, 3, 4, 1).reshape(n, 64, 64, 3 * k)
+
+
 def cross_game_response(state, forward_fn, mode, games=None, probe_seed=1042,
-                        device=None):
+                        device=None, stack=1):
     """The port's version of diagnose_policy_saturation.cross_game_response.
 
     Each probe game contributes the initial frame of a fresh 1-env gym3 Procgen env
@@ -74,6 +84,8 @@ def cross_game_response(state, forward_fn, mode, games=None, probe_seed=1042,
                              distribution_mode="easy", rand_seed=probe_seed)
         _, obs_d, _ = env.observe()
         obs = get_obs(obs_d, mode)
+        if stack > 1:
+            obs = stack_first_frame(obs, stack)
         ob = preprocess(jnp.asarray(obs, device=device))
         logits, value = forward_fn(state[0], ob, jax.random.PRNGKey(0))
         jax.block_until_ready(logits)
@@ -83,13 +95,16 @@ def cross_game_response(state, forward_fn, mode, games=None, probe_seed=1042,
         values.append(float(np.asarray(value)[0]))
     P = np.stack(probs)
     tv = tv_max_pairwise(P)
-    return {
+    out = {
         "games": list(games), "observation": mode,
         "max_pairwise_tv": round(tv, 6),
         "distinct_argmax_across_games": int(len(set(int(x) for x in P.argmax(1)))),
         "v_std_across_games": round(float(np.std(values)), 5),
         "responsive": bool(tv >= RESPONSIVE_TV),
     }
+    if stack > 1:   # only stacked policies carry the key: every published cell keeps its shape
+        out["stack"] = stack
+    return out
 
 
 def main():

@@ -44,6 +44,19 @@ TEMPORAL_CONFIGS = ["mlp", "cnn1d", "tcn", "lstm", "gru", "transformer",
                     "transformer_xl", "mamba", "s4", "s5"]
 TEMPORAL_GAMES = ["heist", "maze", "jumper"]
 
+# Procgen `memory` mode (README 15.7): the temporal games the study already ran, in the mode
+# built for partial observability, against the same arms in `easy` as the matched control.
+MEMORY_GAMES_RUN = ["maze", "heist", "jumper"]
+MEMORY_ARMS = {  # cfg -> (kind, extractor, stack)
+    "classic": ("ppo", "classic", 1),
+    "gru_stack4": ("ppo", "gru", 4),
+    "recurrent_lstm": ("step", "recurrent_lstm", 1),
+    "regularized_recurrent_lstm": ("step", "regularized_recurrent_lstm", 1),
+    "recurrent_s5": ("step", "recurrent_s5", 1),
+}
+# Procgen `exploration` mode (README 15.8): ONE fixed hard level per game.
+EXPLORATION_MODE_GAMES = ["maze", "heist", "jumper"]
+
 AUG_OF = {"aug_crop": "crop", "aug_color": "color", "aug_noise": "noise"}
 
 
@@ -77,6 +90,28 @@ def cells(args):
                                         "timesteps": t, "extractor": "classic",
                                         "augment": "none",
                                         "explore": "none" if cfg == "ppo" else cfg})
+        elif suite in ("memory", "memory_easy"):
+            dist = "memory" if suite == "memory" else "easy"
+            for cfg, (kind, ext, stack) in MEMORY_ARMS.items():
+                for game in (args.games or MEMORY_GAMES_RUN):
+                    for s in args.seeds:
+                        for t in args.timesteps:
+                            out.append({"suite": suite, "cfg": cfg, "kind": kind,
+                                        "game": game, "seed": s, "timesteps": t,
+                                        "extractor": ext, "augment": "none",
+                                        "explore": "none", "stack": stack,
+                                        "distribution": dist})
+        elif suite == "exploration_mode":
+            for cfg in [c for c in EXPLORE_CONFIGS if not args.configs or c in args.configs]:
+                for game in (args.games or EXPLORATION_MODE_GAMES):
+                    for s in args.seeds:
+                        for t in args.timesteps:
+                            out.append({"suite": suite, "cfg": cfg,
+                                        "kind": "ppo", "game": game, "seed": s,
+                                        "timesteps": t, "extractor": "classic",
+                                        "augment": "none",
+                                        "explore": "none" if cfg == "ppo" else cfg,
+                                        "distribution": "exploration"})
         elif suite == "algo":
             cfgs = list(ALGO_CONFIGS)
             for cfg in cfgs:
@@ -235,6 +270,19 @@ def run_cell(cell, args):
             minibatch=1024, eval_eps=ee[0], eval_det_eps=ee[1],
             eval_train_eps=ee[2], eval_envs=8, out=path)
         return H.train(ns)
+    if cell["kind"] == "step":
+        # inter-step recurrent carry (recurrent_step.py): its own loop in the paired bench
+        from jax_port import bench_temporal_stack1 as B
+        ns = types.SimpleNamespace(
+            game=cell["game"], timesteps=cell["timesteps"], num_envs=args.num_envs,
+            rollout=args.rollout, minibatch=args.minibatch, eval_envs=8,
+            eval_eps=ee[0], distribution=cell.get("distribution", "easy"),
+            response=getattr(args, "response", False))
+        r = B.run_arm(cell["extractor"], ns, seed=cell["seed"])
+        r["eval_unseen"] = {"mean": r["eval_unseen_mean"], "eps": r["eval_eps"]}
+        with open(path, "w") as fh:
+            json.dump(r, fh, indent=2)
+        return r
     if cell["kind"] in ("ippo", "mappo"):
         ns = types.SimpleNamespace(
             algo=cell["kind"], map=cell["game"], timesteps=cell["timesteps"],
@@ -294,7 +342,8 @@ def main():
                     default=["main"],
                     choices=["main", "exploration", "algo", "hrl", "budget",
                              "hard", "pilot", "spr", "gnn", "aux", "marl",
-                             "temporal", "temporal_hard", "dreamer"])
+                             "temporal", "temporal_hard", "dreamer",
+                             "memory", "memory_easy", "exploration_mode"])
     ap.add_argument("--games", nargs="*", default=None)
     ap.add_argument("--maps", nargs="*", default=None,
                     help="SMAX maps for marl suite (default: 3m)")

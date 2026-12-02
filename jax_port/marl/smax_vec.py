@@ -5,6 +5,13 @@ done['__all__']; obs (N,A,O) and world_state (N,S) assembled on device;
 only dones/rewards travel to host (small). Win-rate derived from
 unit_alive on done (enemy indices [A,) all dead AND ally alive;
 draw = defeat, SMAC standard).
+
+The step is `step_env`, NOT `step`: JaxMARL's `MultiAgentEnv.step` resets the
+state itself when the episode ends, so the state it returns on a done step is
+the *fresh* one (every unit alive) and `battle_won` on it is always False. Every
+win-rate this adapter produced before 02/12/2026 was therefore 0.0 by
+construction, whatever the policy did. The reset is done here, after reading the
+terminal state (`terminal_alive` keeps it for the regression test).
 """
 
 import jax
@@ -29,7 +36,8 @@ class SmaxVec:
         self.n_actions = self.env.action_space(self.agents[0]).n
         self.N = num_envs
         self.vreset = jax.jit(jax.vmap(self.env.reset))
-        self.vstep = jax.jit(jax.vmap(self.env.step))
+        self.vstep = jax.jit(jax.vmap(self.env.step_env))
+        self.terminal_alive = None
         key = jax.random.PRNGKey(seed)
         obs, state = self.vreset(jax.random.split(key, num_envs))
         self.obs, self.state = obs, state
@@ -75,6 +83,7 @@ class SmaxVec:
         if done_all.any():
             st = state.state if hasattr(state, "state") else state
             alive = np.asarray(st.unit_alive)
+            self.terminal_alive = alive[done_all]
             for i in np.where(done_all)[0]:
                 win[i] = battle_won(alive[i], self.n_agents)
             self.reset_where(done_all)

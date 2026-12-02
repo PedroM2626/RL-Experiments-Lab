@@ -18,9 +18,8 @@ import jax.numpy as jnp
 import numpy as np
 import optax
 
-from jax_port.marl.ppo_marl import ActorOnly
+from jax_port.marl.ppo_marl import ActorOnly, make_venv
 from jax_port.marl.qmix import QMixer, make_ql_update
-from jax_port.marl.smax_vec import SmaxVec
 
 
 class MARLBuffer:
@@ -121,7 +120,7 @@ def train_recurrent_ql(args):
     device = jax.devices()[0]
     N, L = args.num_envs, 32
     print(f"marl {args.algo}-recurrent {args.map} device={device}", flush=True)
-    venv = SmaxVec(args.map, num_envs=N, seed=args.seed)
+    venv = make_venv(args, N, args.seed)
     A, NA = venv.n_agents, venv.n_actions
     qnet = RecurrentQ(n_actions=NA)
     mixer = QMixer(n_agents=A)
@@ -266,8 +265,7 @@ def _save_ckpt(path, params, tgt, opt_state, buf, steps, grads):
 def evaluate_recurrent_ql(params, qnet, args):
     """Greedy eval with carry (standard SMAC win-rate)."""
     from jax_port.marl.recurrent import REC_H
-    from jax_port.marl.smax_vec import SmaxVec
-    ev = SmaxVec(args.map, num_envs=args.eval_envs, seed=args.seed + 1000)
+    ev = make_venv(args, args.eval_envs, args.seed + 1000)
     E, A = args.eval_envs, ev.n_agents
     carry = np.zeros((E * A, REC_H), np.float32)
     wins, rets = [], []
@@ -332,7 +330,7 @@ def train(args):
     device = jax.devices()[0]
     N = args.num_envs
     print(f"marl {args.algo} {args.map} device={device}", flush=True)
-    venv = SmaxVec(args.map, num_envs=N, seed=args.seed)
+    venv = make_venv(args, N, args.seed)
     A, NA = venv.n_agents, venv.n_actions
     qnet = ActorOnly(n_actions=NA)
     mixer = QMixer(n_agents=A)
@@ -352,8 +350,8 @@ def train(args):
 
     update(params, opt_state, tgt, jnp.zeros((64, A, venv.obs_dim)),
            jnp.zeros((64, A), jnp.int32), jnp.zeros((64,)),
-           jnp.zeros((64, A, venv.obs_dim)), jnp.zeros((64, 72)),
-           jnp.zeros((64, 72)), jnp.zeros((64,)))
+           jnp.zeros((64, A, venv.obs_dim)), jnp.zeros((64, venv.state_dim)),
+           jnp.zeros((64, venv.state_dim)), jnp.zeros((64,)))
     greedy(params, jnp.zeros((N * A, venv.obs_dim)))
     jax.block_until_ready(jax.tree_util.tree_leaves(params)[0])
 
@@ -419,8 +417,7 @@ def train(args):
 
 
 def evaluate(params, greedy, args, venv):
-    from jax_port.marl.smax_vec import SmaxVec
-    ev = SmaxVec(args.map, num_envs=args.eval_envs, seed=args.seed + 1000)
+    ev = make_venv(args, args.eval_envs, args.seed + 1000)
     wins, rets = [], []
     cur = np.zeros(args.eval_envs)
     while len(wins) < args.eval_eps:

@@ -155,8 +155,9 @@ Benchmarking conditions: Training loop wall-clock time isolated (excluding envir
 ### 15.4. Comprehensive Port — Coverage Map and Test Evidence (05/09/2026)
 
 > **Scope note (11/10/2026):** the study proper is Procgen (sections 1-14). Everything under §15.4 is the
-> JAX port and its appendices — including the multi-agent work in §15.4.5, which is a negative result
-> about this code path rather than a claim about SMAX or about cooperative MARL in general.
+> JAX port and its appendices. The multi-agent work in §15.4.5 was originally described here as a negative
+> result about the port's code path; since 02/12/2026 (§15.6) it is a *retracted* result — its win-rates came
+> from an evaluation-adapter defect — and §15.6 is the section to read for MARL.
 
 Each component of the original study corresponds to a JAX module in `jax_port/`, with test coverage:
 
@@ -224,10 +225,23 @@ Full execution: main 240 + exploration 40 + algo 70 + hrl 40 + budget 60 + hard 
 - **SPR Extension:** `spr.py` — shared encoder + target EMA (τ=0.99) + transition MLP, MSE loss on normalized latents with crop augmentation, auxiliary Adam lr 1e-4. Smoke test verified.
 - **GAT Extension:** `GATPatch` — graph over 64 8×8 patches, 2× GAT with 4 heads + residual/LayerNorm, mean-pool → FC512 (141k params). Smoke test on `coinrun`: return 6.0, verified.
 - **CURL/CPC/ACL Extensions:** `contrast.py` — shared encoder + target EMA, InfoNCE τ=0.1 with minibatch negatives. Resolved gradient singularity on exact zero vectors via epsilon regularization `sqrt(sum + eps)`.
-- **MARL/SMAX Integration (`jaxmarl 0.1.0`):** `jax_port/marl/` — 7 algorithms (ippo, mappo, vdn, qmix, mapoca, cte, tarmac) on map `3m` × 3 seeds × 1M steps (21/21 runs, 1.5–3.3k SPS). Outcome: **Win-rate evaluated at 0.0 across all flat feedforward implementations** (`analysis_full.json`) — flat feedforward policies fail to coordinate in `3m` within 1M steps. Diagnosed that JaxMARL literature requires **recurrent GRU-128 + 10M steps**, implemented in `recurrent.py` with sequential BPTT over window T.
+- **MARL/SMAX Integration (`jaxmarl 0.1.0`):** `jax_port/marl/` — 7 algorithms (ippo, mappo, vdn, qmix, mapoca, cte, tarmac) on map `3m` × 3 seeds × 1M steps (21/21 runs, 1.5–3.3k SPS). Outcome as first published: *win-rate evaluated at 0.0 across all flat feedforward implementations* (`analysis_full.json`). **Retracted on 02/12/2026 (section 15.6):** that 0.0 was produced by the evaluation adapter, not by the policies; the same code re-run with the adapter fixed wins about half of its `3m` episodes (`ippo` 0.50, `mappo` 0.51, `tarmac` 0.60, `cte` 0.35). `recurrent.py` (sequential BPTT over window T) was written on the strength of the retracted reading.
 - **Exploration $\beta=0$ Control Suite (`jax_port/exploration_control_summary.json`):** Evaluated all 30 control cells (3 arms × 2 games × 5 seeds at 100k steps with `--explore-beta 0.0` where the bonus network trains but nothing is injected into the reward). Outcome: the chaotic drift floor ($|arm@0 - ppo|$) exceeds the published delta ($|arm@0.01 - ppo|$) across all 6 groups (`heist_icm`: drift 0.22 vs effect -0.18; `heist_rnd`: drift 0.38 vs effect -0.18; `maze_ngu`: drift 2.50 vs effect -0.58). **Scientific Verdict:** The published $\pm 0.5$ exploration spread in the JAX port is entirely within chaotic run-to-run drift and not attributable to intrinsic curiosity mechanisms.
 
 #### 15.4.5. Recurrent MARL at 10M Steps with GRU-128 — a Negative Result about this Port's Q-learning Path (06/09/2026, re-measured 24 and 27/09/2026)
+
+> **RETRACTION (02/12/2026): every win-rate in this section is invalid, and the verdict at its end is withdrawn.**
+> `SmaxVec` stepped with `MultiAgentEnv.step`, which auto-resets when an episode ends, and then read `unit_alive`
+> from the state it got back, which is already the *new* episode. A won battle was therefore never visible:
+> every win-rate this section reports (the 0.000 cells included) is `0.0` by construction, whatever the policy
+> did. The reward gives the proof that did not need a re-run: damage is at most 1 per episode and the win bonus is
+> 1.0, so a mean eval return `R` bounds the win-rate by `max(0, R-1) <= w <= min(1, R/2)`. The three IPPO-recurrent
+> cells below return `1.61–1.93`, which puts their win-rate between `0.61` and `0.97`, not at `0.0`
+> (`jax_port/marl_control_grid.json`, `smax_published`). Section 15.6 has the fix, the positive control that exposed
+> it, the re-run, and what survives. Read the text below as the history of a wrong conclusion: the Q-learning
+> defects it describes were real (and a fourth was found, section 15.6), but "all 12 Q-learning cells at 0.000" and
+> "off-policy Q-learning fails to coordinate" are not findings. The Q-learning cells' *returns* (0.0–0.5, far below
+> IPPO's 1.4–1.9) were real and do show those arms learned much less than IPPO.
 
 > **What this section is, and what it is not.** It is a measured negative result about *the JAX port's
 > off-policy cooperative Q-learning path*: after the 21/09/2026 fixes (per-environment sequential
@@ -239,18 +253,18 @@ Full execution: main 240 + exploration 40 + algo 70 + hrl 40 + budget 60 + hard 
 > full-episode TD windows vs length-32 sequence chunks). The on-policy arms (`ippo`, `mappo`, `mapoca`,
 > `cte`, `tarmac`, `ippo-recurrent`) were never invalidated by those fixes and stand on their own.
 
-Evaluated protocol: IPPO-rec and QMIX-rec on map `3m`, seeds 42–44, 10M steps each (~1h15 for IPPO at ~2.1k SPS; ~1h55 for QMIX at ~1.4k SPS per run). **All 6 runs converged to 0.0 evaluation win-rate across all seeds.**
+Evaluated protocol: IPPO-rec and QMIX-rec on map `3m`, seeds 42–44, 10M steps each (~1h15 for IPPO at ~2.1k SPS; ~1h55 for QMIX at ~1.4k SPS per run). **All 6 runs reported a 0.0 evaluation win-rate; that column is the adapter's output, not a measurement (retraction above).** The returns are measurements.
 
-| Algorithm | Mean Training Return | Eval Win-Rate (32 eps) | Eval Return |
+| Algorithm | Mean Training Return | Eval Win-Rate as reported (adapter defect, invalid) | Eval Return |
 |---|---:|---:|---:|
 | IPPO-rec (3 seeds) | 1.6–1.9 | 0.0 | 1.6–1.9 |
 | QMIX-rec (3 seeds) | ~0–0.3 | 0.0 | 0.0–0.3 |
 
-**Ruled-out Failure Modes:** Pipeline correctness verified (hidden state carry, agent-specific done masking, sequence slicing). Extended budget (10M) and map configuration adjustments (`--no-walls`) yielded identical 0.0 win-rates across seeds.
+**Failure modes checked at the time:** pipeline correctness (hidden state carry, agent-specific done masking, sequence slicing). The extended budget (10M) and map configuration adjustments (`--no-walls`) "yielded identical 0.0 win-rates" — which is what an adapter that cannot report a win produces under any configuration, so that line was never evidence of anything.
 
-**Empirical Diagnosis:** IPPO-rec acquires partial credit (eliminating 1–2 opposing units before defeat — stable return ~1.7), while QMIX acquires minimal credit (~0). Symmetric 3v3 combat rewards strict focus-firing and damage avoidance; partial-credit gradients form a local optimum. Discrepancies relative to JaxMARL baseline literature stem from rollout batch composition (upstream uses 8 parallel envs with 4 epochs/rollout, vs 32 envs with 2 epochs here) and full-episode TD windows vs length-32 sequence chunks.
+**Diagnosis as written (superseded):** IPPO-rec acquires "partial credit (eliminating 1–2 opposing units before defeat — stable return ~1.7)", while QMIX acquires minimal credit (~0), and partial-credit gradients were said to form a local optimum. A return of 1.7 cannot come from partial credit alone: it needs a won battle (bound `w >= 0.7`, section 15.6). The comparison that survives is the one between returns. The original text added: discrepancies relative to JaxMARL baseline literature stem from rollout batch composition (upstream uses 8 parallel envs with 4 epochs/rollout, vs 32 envs with 2 epochs here) and full-episode TD windows vs length-32 sequence chunks.
 
-**Positive Control on `2s3z` (09/09, QMIX-rec 10M × 3 seeds):** Tested on `2s3z` (the standard JaxMARL benchmark map). Outcome: **0.0 win-rate across all 3 seeds** (returns 0.0–0.2). This confirms that the behavior is governed by specific off-policy Q-learning hyperparameter recipes rather than environment mechanics or hidden state handling. SMAX investigation concluded without further resource allocation. Checkpoint restoration functionality implemented under `--ckpt`/`--resume`. *(Status 27/09/2026: these three cells predated the 21/09 fixes by twelve days, so this sentence was originally an inference from a run whose mixer target never saw the external reward. They have since been re-measured under the corrected code with identical hyperparameters and the outcome did not move — see the re-measurement block below.)*
+**"Positive Control" on `2s3z` (09/09, QMIX-rec 10M × 3 seeds), superseded:** this was a second map for the same arm, not a control: a control needs an algorithm known to learn there. Its returns (0.0–0.2) are real; its 0.0 win-rate and the conclusion drawn from it are not (section 15.6 runs an actual positive control). Checkpoint restoration functionality implemented under `--ckpt`/`--resume`. *(Status 27/09/2026: these three cells predated the 21/09 fixes by twelve days, so this sentence was originally an inference from a run whose mixer target never saw the external reward. They have since been re-measured under the corrected code with identical hyperparameters and the outcome did not move — see the re-measurement block below.)*
 
 **Algorithmic Root Cause Resolution (21/09/2026):**
 A deep algorithmic audit of `jax_port/marl/recurrent.py` identified a critical deficiency in `make_ql_seq_update`: the mixer target computation omitted the environment reward and discount terms during sequence Bellman target construction:
@@ -270,7 +284,7 @@ To definitively resolve whether the 0.0 win-rate was caused by the code defects 
 
 **The re-measurement was incomplete; it is now (27/09/2026, `jax_port/marl_remeasure_2s3z_summary.json`):** the 24/09 sweep paid for 9 cells, but the published grid carries **12** invalidated Q-learning cells — the `qmix-recurrent` 10M positive control on `2s3z` above ran on 09/09 under all three defects, and its 0.0 win-rate was the evidence for the claim that the failure is about hyperparameter recipes rather than map mechanics or hidden-state handling. Those 3 cells were re-measured from scratch under the corrected code with otherwise identical settings (`MAPS=2s3z RUN_FLAT=0`, so no unpublished flat `2s3z` cells were invented alongside them; no `--tau`, hard target copy every 500 gradient steps), into their own directory and their own summary so the frozen `3m` numbers stay untouched: 10M steps × seeds 42–44 → **0.000 eval win-rate** (returns `0.00`, `0.00`, `0.12`), all three cells reaching their full budget and marked usable, `delta_vs_published` = 0.000 on each, 6.9 h wall (`10602 s` / `7416 s` / `6948 s`, at 943–1439 SPS).
 
-> 🔬 **Definitive Scientific Verdict:** Re-measurement confirms that the 0.0 win-rate in SMAX symmetric 3v3 combat is **not an artifact of the mixer target omission or buffer bugs** — and that now holds on both maps, `3m` (9 cells) and `2s3z` (3 cells), i.e. every Q-learning cell the study publishes was produced by code whose Bellman target actually sees $r + \gamma(1-d)Q_{tot}^{\text{target}}$. Rather, off-policy cooperative Q-learning without domain-specific credit assignment shaping or dense reward curricula fails to converge to coordinated focus-firing in either map. This settles the methodological integrity of the SMAX benchmark.
+> 🔬 ~~**Definitive Scientific Verdict**~~ **(withdrawn 02/12/2026, section 15.6).** This paragraph concluded that SMAX's 0.0 win-rate "is not an artifact" and that off-policy Q-learning "fails to converge to coordinated focus-firing", and it called the SMAX benchmark settled. The 0.0 *was* an artifact (of the adapter, not of the mixer or the buffer), and the Q-learning conclusion rested on win-rates that could not be anything but 0.0.
 
 #### 15.4.6. Temporal Architecture Bake-Off — 10 Memory Models, 100k Steps, 5 Seeds (06–07/09/2026, Suite `temporal`)
 
@@ -392,6 +406,78 @@ We benchmarked `classic` (feedforward NatureCNN), `recurrent_lstm`, `regularized
 | `classic` | 14/15 | 0.183362 | `resnet18` | 8/15 | 0.101212 |
 
 Reproduce (WSL, the venv of §15.1): `bash jax_port/audit_port_response.sh` (resume-safe through `$OUT/master.json`; `PY` and `OUT` override the venv and the run directory, default `/root/rg_response`; ~2.5 h on the RTX 4070), then `python jax_port/summarize_port_response.py --raw /root/rg_response/main`. `tests/test_response_identification.py` gates the fold and the numbers above.
+
+### 15.6. MARL Under a Positive Control: the SMAX 0.0 Was the Adapter, Not the Algorithms (02/12/2026, `jax_port/marl_control_grid.json`)
+
+A null result is a finding only if the same code demonstrably learns somewhere it is known to learn. Section 15.4.5 reported a 0.0 SMAX win-rate for every algorithm and never ran that check. This section runs it, and the outcome is that the 0.0 was a defect in the evaluation adapter.
+
+**The defect.** `MultiAgentEnv.step` in JaxMARL resets the environment when the episode ends and returns the new episode's state. `SmaxVec` called it and then read `unit_alive` from the returned state, so a won battle was never visible: **every win-rate published before 02/12/2026 is `0.0` by construction** (all 44 published SMAX cells, flat and recurrent). The fix steps with `step_env`, resets by itself and reads the win from the terminal state (`jax_port/marl/smax_vec.py`). `test_adapter_reads_terminal_state_and_counts_wins` zeroes the enemy team in one environment and requires a counted win, which the old adapter fails; the earlier adapter test only checked shapes.
+
+**The reward bounds the win-rate, which refutes the old numbers without a re-run.** `compute_reward` pays at most 1 per episode for damage and `won_battle_bonus = 1.0` for a win, so a mean eval return `R` implies `max(0, R−1) ≤ w ≤ min(1, R/2)`. The published IPPO-recurrent cells have `R = 1.61–1.93`, i.e. `w ∈ [0.61, 0.97]` against a reported `0.0`. `summarize_marl_control.py` writes this bound next to every published cell (`smax_published`) and every re-run cell (`smax_rerun`), and its `--check` fails if a measured win-rate leaves its interval.
+
+**The positive control.** Environments with a known answer, run through the same `ppo_marl.py` / `train_ql.py` code via `JaxMarlVec` (`jax_port/marl/jaxmarl_vec.py`, `positive_control.py`; three seeds each; evaluation always on the raw environment reward, never the shaped one):
+
+| Environment | Algorithm | Random | Trained (seeds 42, 43, 44) | Criterion fixed before the run | Outcome |
+|---|---|---:|---|---|---|
+| `MPE simple_spread` (1M steps) | `ippo` | −27.34 | −19.90, −20.37, −20.22 | ≥ 30% better than random | **0/3 pass** (about 26% better) |
+| `MPE simple_spread` (1M steps) | `vdn` (after the fix below) | −27.34 | −19.29, −18.25, −20.30 | same | **1/3 pass** (26–33%) |
+| `MPE simple_spread` (1M steps) | `qmix` (after the fix below) | −27.34 | −83.89, −83.85, −87.65 | same | **0/3**, diverges |
+| `Overcooked cramped_room` (3M steps, shaping annealed to 0 by 1.5M) | `ippo` | 0.74 | 179.7, 214.4, 195.9 | sparse return ≥ 20 | **3/3 pass** |
+
+What this does and does not show:
+
+- **IPPO learns where it should.** It passes Overcooked by an order of magnitude and is far better than random in MPE, so the IPPO/MAPPO code is not broken. It **missed the criterion fixed in advance** in MPE (+26% against +30%). That criterion was a guess made before any reference existed, and it was not moved. Two scripted references, run afterwards (`jax_port/results_grade/marl_control_ref/scripted_mpe.json`, 192 episodes each), put the scale in context: a fixed optimal assignment scores −16.04 and a nearest-landmark rule that cannot tell agents apart scores −18.65. IPPO closes 80–86% of the distance from random to the second. That ratio, and the ≥ 0.5 reading used for VDN, were chosen **after** seeing the data: a post-hoc calibration, not a pass of the original test.
+- **The flat Q-learning update had a real bug, found by the control.** `make_ql_update` bootstrapped `Q_target(s', a_t)` (the action taken at `s`) instead of `max_a' Q_target(s', a')`, so it was not Q-learning (`qmix.ql_target`; test `test_flat_ql_target_bootstraps_the_greedy_next_action`). Before the fix, VDN and QMIX on MPE returned −23.6 to −38.6 and −23.9 to −26.8 (`positive_control_flat_ql_before_fix` in the artifact); after it, VDN averages −19.3, close to IPPO. **Every flat VDN/QMIX cell published before 02/12/2026 used the wrong target.**
+- **QMIX is not fixed.** After the target fix it diverges on MPE (the Q values grow without bound and returns end far below random). Four stabilisation attempts during the control did not change that; they were not kept as artifacts, so they are not part of the evidence here. The cause is not identified (the monotonic mixer with a max-target, or the implementation of either). **No QMIX cell, here or in §15.4.5, says anything about QMIX**, and the VDN result does not transfer to it.
+
+**SMAX re-run with both fixes** (`jax_port/rerun_smax_flat.sh`: 7 algorithms × seeds 42–44 × 1M steps on `3m`, CPU, 64 evaluation episodes; `smax_rerun` in the artifact; every win-rate lies inside its return bound):
+
+| Algorithm | Eval return | Eval win-rate | Return-implied bound |
+|---|---:|---:|---|
+| `tarmac` | 1.48 | **0.60** | [0.48, 0.74] |
+| `mappo` | 1.38 | **0.51** | [0.38, 0.69] |
+| `ippo` | 1.38 | **0.50** | [0.38, 0.69] |
+| `cte` | 1.16 | 0.35 | [0.16, 0.58] |
+| `vdn` | 0.38 | 0.01 | [0.00, 0.19] |
+| `qmix` | 0.02 | 0.00 | [0.00, 0.01] (diverged, see above) |
+| `mapoca` | 0.04 | 0.00 | [0.00, 0.02] |
+
+Section 15.4.5's statement that flat feedforward policies "fail to coordinate in `3m` within 1M steps" is false for the on-policy arms: four of them win between a third and three fifths of their episodes. The premise that motivated the recurrent 10M-step runs (nothing wins without a GRU) therefore does not hold either. What stands is smaller than the retracted text: IPPO, MAPPO, TARMAC and CTE learn `3m`; VDN barely does; `mapoca` does not (not investigated: it may share a defect, or it may simply be weak here); QMIX is broken. **No comparison with published JaxMARL SMAX numbers is made**: the recipe differences listed in §15.4.5 still apply.
+
+**Recurrent IPPO, one seed.** `jax_port/rerun_smax_recurrent.sh` (GRU-128, 10M steps, `lr 4e-3`, `ent 0.0`, the §15.4.5 settings) was meant to cover seeds 42–44 but only seed 42 finished: three CPU processes alongside the Procgen grids took the WSL VM down once, and the run was then restarted sequentially and stopped after the first seed because it was slowing the grids. **Seed 42: eval return 1.73, win-rate 0.78** (bound [0.73, 0.87]; 10,002,432 steps), against a published 0.0 for the same cell. One seed is an existence proof that the recurrent arm wins, not a measurement of its distribution, and it is not compared with the 1M-step flat arms (different budget, different recipe).
+
+**Not measured.** Only `3m` was re-run, and for recurrent IPPO only one seed. The `2s3z` cells keep their old, invalid win-rates and have no replacement, and the Q-learning recurrent cells (`qmix-recurrent`, returns 0.0–0.3 and so bound ≤ 0.17) rest on a QMIX that this section shows diverges.
+
+### 15.7. Procgen `memory` Mode: a Direct Test of the Stateless and Recurrent Arms (02/12/2026, `jax_port/memory_exploration_grid.json`)
+
+The temporal results of §15.4.6–§15.4.9 had one weakness: they were run on regimes where memory was not obviously needed, so "no recurrent arm helps" could mean "memory did not matter there". Procgen's `distribution_mode="memory"` exists for exactly this question (six games; three were run: `maze`, `heist`, `jumper`, `jax_port/procgen_kwargs.py`). Design: five arms (`classic`, `gru_stack4` = a GRU over a 4-frame stack, `recurrent_lstm`, `regularized_recurrent_lstm`, `recurrent_s5`; the last three carry state across environment steps, §15.4.8) × three games × seeds 42–46 × 200k steps, evaluated on 100 unseen levels, run in two modes: `memory` and, as the control that makes the contrast readable, `easy` with the identical protocol (`run_grade.py --suite memory` and `--suite memory_easy`; 75 cells each). The quantity that tests the hypothesis "memory helps where it is needed" is the **interaction**: `(arm − classic)` in `memory` minus `(arm − classic)` in `easy`, paired by seed, with a t-interval; a main effect in `memory` alone would not separate "memory helps" from "this arm is better".
+
+| Game | `classic` memory / easy | Best other arm in `memory` | Interaction range over the arms |
+|---|---|---|---|
+| `maze` | 3.26 / 5.14 | `gru_stack4` 3.28 | −0.40 to +0.20 |
+| `heist` | 1.12 / 2.36 | `recurrent_s5` 1.24 | −0.70 to +0.12 |
+| `jumper` | 1.26 / 3.36 | `gru_stack4` 1.06 | −0.24 to −0.02 |
+
+(Mean return on unseen levels, 5 seeds; every cell and interval is in the artifact.)
+
+- **No memory arm beats the stateless `classic` in `memory` mode.** Of 12 paired contrasts, none is significantly positive; two are significantly *negative* (`recurrent_lstm` on `jumper`, −0.32 [−0.62, −0.02]; `regularized_recurrent_lstm` on `maze`, −0.72 [−1.30, −0.14]), which among 12 intervals at 95% is about what chance produces and is not claimed as an effect.
+- **No interaction is distinguishable from zero** (0 of 12 intervals exclude it), and the point estimates lean the wrong way for the hypothesis: 9 of 12 interactions are negative, i.e. the memory arms do relatively *worse* in `memory` than in `easy`. With n = 5 and intervals about ±1 return wide, this is "no evidence that memory helps", not "evidence that it does not": the study can see an effect of about one return and not smaller.
+- **The `memory` mode is harder for everyone** (`classic` drops from 5.14 to 3.26 on `maze`, from 2.36 to 1.12 on `heist`), so it does bite; it simply bites the recurrent arms no less than the stateless one at this budget.
+- **Several recurrent arms do not read their observation under the cross-game probe**: `recurrent_s5` has a maximum pairwise TV of about 0 on `heist` and `jumper` (and a value standard deviation across the five probe frames of 1e-5), `recurrent_lstm` is near 0.04–0.05. The probe feeds one initial frame with a zero carry; a policy that has collapsed to a game-independent output and a probe that a zero-carry recurrence cannot pass are indistinguishable here, and that was not separated. What is established is that the return of these arms does not come from a policy whose first-step output depends on the game, so their returns should not be read as evidence of visual processing.
+
+**What this does not show.** 200k steps is the budget of §15.4.8, not the 10M of the literature on memory tasks; three of the six `memory` games; one network size per arm; no recurrent-specific hyperparameter tuning. The honest reading is that the earlier null result on the temporal arms survives a regime built to need memory, at this budget.
+
+### 15.8. Procgen `exploration` Mode: a Floor, so No Test of the Curiosity Bonuses (02/12/2026, `jax_port/memory_exploration_grid.json`)
+
+`distribution_mode="exploration"` pins one fixed, hard level per game (`jax_port/procgen_kwargs.py` rejects `num_levels`/`start_level` there and records the mode in each cell), which is the setting the curiosity bonuses (ICM, RND, NGU; §15.4.4) were designed for: one level, sparse reward, no generalization to confound the effect. Protocol: `ppo` and the three bonuses at `β = 0.01` × `maze`, `heist`, `jumper` × seeds 42–46 × 300k steps (60 cells, `--suite exploration_mode`). `eval` is on **the training level**: this mode has no unseen levels, so none of its numbers is a generalization measure and none is comparable with the other grids.
+
+**Outcome: every one of the 60 cells has a return of exactly 0.0**, in evaluation and, up to 0.001, in training (`train_ret_mean20`), for `ppo` and for all three bonuses. All 9 paired contrasts against `ppo` (3 bonuses × 3 games) are `0.0 [0.0, 0.0]`. The cause is visible in the episode counts: on `heist` and `maze` every cell completes exactly 256 and 576 episodes, which is what episodes that all run to the time limit produce (the agent never finishes one); on `jumper` the episodes end (thousands per cell) without a point. In 300k steps no arm, bonus or not, reaches the reward even once.
+
+What this is and is not:
+
+- It is **a floor effect, not evidence about the bonuses**. A comparison in which all arms score zero cannot show that a bonus does not help, nor that it does; it shows that this budget is below where the single-level hard modes become informative. The result says nothing about the mechanism, and the published `±0.5` exploration spread of §15.4.4 is unaffected by it either way.
+- The β = 0 control (§15.4.4: bonus network trained, nothing injected) was started to price the run-to-run drift and **stopped after 18 of its 45 cells** because every one returned exactly 0.0, as the main grid did, so a drift floor of 0 would have been compared with an effect of 0. Those 18 cells are in the artifact (`control`), all 0.0, and are not a completed control.
+- **Not checked:** that the single level is solvable at all within a longer budget. No scripted policy or longer run was tried here, so "unreachable at 300k" is established and "unreachable" is not.
 
 ## 16. Process References (Beyond Section 10)
 

@@ -21,6 +21,7 @@ from procgen import ProcgenGym3Env
 
 from jax_port.backbones import ClassicCNN
 from jax_port.networks import ActorCritic, ActorCriticXL, preprocess
+from jax_port.procgen_kwargs import check_game, level_kwargs
 from jax_port.ppo import compute_gae, make_optimizer, make_update_fn
 from jax_port.recurrent_step import RECURRENT_STEP
 from jax_port.temporal import make_mem_fns
@@ -36,12 +37,13 @@ def run_arm(model_name, args, seed=42):
     key = jax.random.PRNGKey(seed)
     rng = np.random.RandomState(seed)
 
+    check_game(args.game, args.distribution)
     env = ProcgenGym3Env(
         num=args.num_envs,
         env_name=args.game,
-        num_levels=200,
         distribution_mode=args.distribution,
         rand_seed=seed,
+        **level_kwargs(args.distribution, 200),
     )
 
     n_actions = 15
@@ -227,9 +229,9 @@ def run_arm(model_name, args, seed=42):
     ev_env = ProcgenGym3Env(
         num=args.eval_envs,
         env_name=args.game,
-        num_levels=0,
         distribution_mode=args.distribution,
         rand_seed=seed + 1000,
+        **level_kwargs(args.distribution, 0),
     )
     _, ev_obs_d, _ = ev_env.observe()
     ev_obs = get_obs(ev_obs_d)
@@ -281,6 +283,22 @@ def run_arm(model_name, args, seed=42):
         "eval_eps": len(eval_scores),
     }
     print(f"Result {model_name}: eval_unseen={result['eval_unseen_mean']} CI95={result['eval_unseen_ci95']} SPS={result['sps']}\n")
+    result.update({"game": args.game, "seed": seed, "distribution": args.distribution,
+                   "extractor": model_name, "stack": 1})
+    if getattr(args, "response", False):
+        # the same measure train.py attaches (README 3.6.2). The probe frames are episode
+        # starts, so the recurrent carry is the empty one the policy really starts from.
+        from jax_port.response import cross_game_response
+        if mem_mode:
+            zero = jnp.zeros((1, L, D), jnp.float32)
+
+            def probe_fwd(params_, ob_, key_):
+                del key_
+                return forward_fn(params_, ob_, zero)[:2]
+        else:
+            probe_fwd = forward_fn
+        result["cross_game_response"] = cross_game_response(
+            state, probe_fwd, "pixels", device=device)
     return result
 
 

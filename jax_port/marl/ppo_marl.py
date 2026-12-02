@@ -23,9 +23,33 @@ from flax.serialization import from_bytes, to_bytes
 
 from jax_port.backbones import MlpBackbone
 from jax_port.marl.recurrent import RecurrentAC, make_ppo_seq_update
+from jax_port.marl.jaxmarl_vec import JaxMarlVec, is_jaxmarl_control
 from jax_port.marl.smax_vec import SmaxVec
 from jax_port.networks import ActorCritic
 from jax_port.ppo import make_optimizer
+
+
+def make_venv(args, num_envs, seed, shaped_coef=0.0):
+    """SMAX map name (`3m`, `2s3z`) or a positive-control environment
+    (`mpe_spread`, `overcooked:cramped_room`, jaxmarl_vec.py)."""
+    if is_jaxmarl_control(args.map):
+        return JaxMarlVec(args.map, num_envs=num_envs, seed=seed,
+                          shaped_coef=shaped_coef)
+    return SmaxVec(args.map, num_envs=num_envs, seed=seed,
+                   walls_cause_death=not getattr(args, "no_walls", False))
+
+
+def _return_of(venv, rew):
+    """Episode returns are measured on the environment's own reward; the learning
+    reward may carry an annealed shaping term (positive controls only)."""
+    return getattr(venv, "raw_reward", rew)
+
+
+def _shaping(args, done_steps):
+    """Linear anneal of the dense shaping coefficient to 0 over
+    `--shaping-horizon` steps (JaxMARL's Overcooked baseline does the same)."""
+    h = getattr(args, "shaping_horizon", 0)
+    return 0.0 if not h else max(0.0, 1.0 - done_steps / h)
 
 
 def make_update_float(model, optimizer, clip_range=0.2, vf_coef=0.5,
@@ -142,8 +166,7 @@ def train_recurrent(args):
     device = jax.devices()[0]
     N, T = args.num_envs, args.rollout
     print(f"marl ippo-recurrent {args.map} device={device}", flush=True)
-    venv = SmaxVec(args.map, num_envs=N, seed=args.seed,
-                   walls_cause_death=not args.no_walls)
+    venv = make_venv(args, N, args.seed, shaped_coef=_shaping(args, 0))
     A, NA = venv.n_agents, venv.n_actions
     opt = make_optimizer(lr=args.lr)
     model = RecurrentAC(n_actions=NA)
@@ -213,12 +236,14 @@ def train_recurrent(args):
             b_rew[t] = np.broadcast_to(rew[:, None], (N, A)).reshape(-1).copy()
             b_done[t] = np.broadcast_to(done[:, None], (N, A)).reshape(-1).copy()
             prev_done = b_done[t].reshape(-1).copy()
-            cur += rew
+            cur += _return_of(venv, rew)
             for i in np.where(done)[0]:
                 ep_wins.append(bool(win[i]))
                 ep_rets.append(float(cur[i]))
                 cur[i] = 0.0
         done_steps += T * N
+        if hasattr(venv, "shaped_coef"):
+            venv.shaped_coef = _shaping(args, done_steps)
         adv = np.empty((T, M), np.float32)
         last_v = b_val.reshape(T, M)[-1] * (
             1 - b_done.reshape(T, M)[-1].astype(np.float32))
@@ -287,8 +312,7 @@ def _save_ppo_ckpt(path, state, it):
 def evaluate_recurrent(venv, args, state, model, NA, device, key):
     """Greedy eval with carry (standard SMAC win-rate)."""
     from jax_port.marl.recurrent import REC_H
-    from jax_port.marl.smax_vec import SmaxVec
-    ev = SmaxVec(args.map, num_envs=args.eval_envs, seed=args.seed + 1000)
+    ev = make_venv(args, args.eval_envs, args.seed + 1000)
     E = args.eval_envs
     M = E * venv.n_agents
     carry = np.zeros((M, REC_H), np.float32)
@@ -310,7 +334,7 @@ def evaluate_recurrent(venv, args, state, model, NA, device, key):
         carry = np.asarray(carry)
         act = np.asarray(jnp.argmax(logits, -1)).reshape(E, -1)
         _, rew, done, win = ev.step(act)
-        cur += rew
+        cur += _return_of(ev, rew)
         for i in np.where(done)[0]:
             wins.append(bool(win[i]))
             rets.append(float(cur[i]))
@@ -335,8 +359,7 @@ def train(args):
     device = jax.devices()[0]
     N, T, MB, A = args.num_envs, args.rollout, args.minibatch, None
     print(f"marl {args.algo} {args.map} device={device}", flush=True)
-    venv = SmaxVec(args.map, num_envs=N, seed=args.seed,
-                   walls_cause_death=not args.no_walls)
+    venv = make_venv(args, N, args.seed, shaped_coef=_shaping(args, 0))
     A = venv.n_agents
     NA = venv.n_actions
     opt = make_optimizer(lr=getattr(args, "lr", 3e-4))
@@ -430,7 +453,7 @@ def train(args):
             _, rew, done, win = venv.step(act)
             b_rew[t] = np.broadcast_to(rew[:, None], (N, A)).copy()
             b_done[t] = np.broadcast_to(done[:, None], (N, A)).copy()
-            cur_ret += rew
+            cur_ret += _return_of(venv, rew)
             if done.any():
                 for i in np.where(done)[0]:
                     ep_wins.append(bool(win[i]))
@@ -468,6 +491,8 @@ def train(args):
                         astate, cstate, d(F[0]), d(F[1]), d(F[2]),
                         d(adv_n), d(F[4]), jnp.asarray(sb_mb))
         done_steps += T * N
+        if hasattr(venv, "shaped_coef"):
+            venv.shaped_coef = _shaping(args, done_steps)
         el = _time.perf_counter() - t0
         wr = float(np.mean(ep_wins[-20:])) if ep_wins else 0.0
         curve.append({"steps": done_steps, "winrate": wr})
@@ -496,9 +521,7 @@ def train(args):
 
 def evaluate(venv, args, forward_fn, state, n_actions, device, key):
     """Greedy win-rate + return (SMAC standard)."""
-    from jax_port.marl.smax_vec import SmaxVec
-    ev = SmaxVec(args.map, num_envs=args.eval_envs, seed=args.seed + 1000,
-                 walls_cause_death=not args.no_walls)
+    ev = make_venv(args, args.eval_envs, args.seed + 1000)
     wins, rets, n = [], [], 0
     cur = np.zeros(args.eval_envs)
     while len(wins) < args.eval_eps:
@@ -508,9 +531,13 @@ def evaluate(venv, args, forward_fn, state, n_actions, device, key):
             logits, _ = forward_fn(state[0], flat, None)
         else:
             logits = ActorOnly(n_actions=n_actions).apply(state[0], flat)
-        act = np.asarray(jnp.argmax(logits, -1)).reshape(args.eval_envs, -1)
+        if getattr(args, "eval_sample", False):   # reference-style stochastic eval
+            ev.key, ke = jax.random.split(ev.key)
+            act = np.asarray(jax.random.categorical(ke, logits)).reshape(args.eval_envs, -1)
+        else:
+            act = np.asarray(jnp.argmax(logits, -1)).reshape(args.eval_envs, -1)
         _, rew, done, win = ev.step(act)
-        cur += rew
+        cur += _return_of(ev, rew)
         for i in np.where(done)[0]:
             wins.append(bool(win[i]))
             rets.append(float(cur[i]))
@@ -527,6 +554,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--algo", default="ippo", choices=["ippo", "mappo"])
     ap.add_argument("--map", default="3m")
+    ap.add_argument("--shaping-horizon", type=int, default=0,
+                    help="positive controls: anneal the dense shaping term to 0 "
+                         "over this many steps (0 = off)")
+    ap.add_argument("--eval-sample", action="store_true",
+                    help="evaluate by sampling the policy instead of argmax")
     ap.add_argument("--no-walls", action="store_true",
                     help="walls_cause_death=False (env default is True)")
     ap.add_argument("--recurrent", action="store_true",

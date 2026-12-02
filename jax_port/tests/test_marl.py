@@ -34,6 +34,56 @@ def test_adapter():
     return True
 
 
+def test_adapter_reads_terminal_state_and_counts_wins():
+    """Regression (02/12/2026): `MultiAgentEnv.step` auto-resets, so reading
+    `unit_alive` after it saw a fresh episode and every win was False. The
+    adapter now steps with `step_env` and resets itself."""
+    from jax_port.marl.smax_vec import SmaxVec
+    v = SmaxVec("3m", num_envs=4, seed=0)
+    rng = np.random.default_rng(0)
+    for _ in range(200):          # a random policy ends 3m by a wipe, not a timeout
+        _, _, done, win = v.step(rng.integers(0, 8, size=(4, 3)))
+        if done.any():
+            break
+    assert done.any()
+    assert v.terminal_alive is not None and not v.terminal_alive.all(),         "terminal state was all-alive: the adapter is reading the reset state again"
+    # decisive end-to-end check: kill every enemy of env 0, step once, expect a win
+    st = v.state
+    inner = st.state
+    inner = inner.replace(unit_health=inner.unit_health.at[0, 3:].set(0.0),
+                          unit_alive=inner.unit_alive.at[0, 3:].set(False))
+    v.state = st.replace(state=inner)
+    _, _, done, win = v.step(np.zeros((4, 3), dtype=int))
+    assert bool(done[0]) and bool(win[0]), (done, win)
+    return True
+
+
+def test_flat_ql_target_bootstraps_the_greedy_next_action():
+    """Regression (02/12/2026): the flat VDN/QMIX target used the action taken at s instead
+    of the best next action. Hand-built target-network values make the two disagree."""
+    import jax
+    import jax.numpy as jnp
+    from jax_port.marl.ppo_marl import ActorOnly
+    from jax_port.marl.qmix import QMixer, ql_target
+    B, A, O, NA = 4, 3, 5, 6
+    qnet = ActorOnly(n_actions=NA)
+    p = qnet.init(jax.random.PRNGKey(0), jnp.zeros((1, O)))
+    obs2 = jax.random.normal(jax.random.PRNGKey(1), (B, A, O))
+    rew, done = jnp.arange(B, dtype=jnp.float32), jnp.array([0., 0., 1., 0.])
+    q = qnet.apply(p, obs2.reshape(B * A, -1)).reshape(B, A, NA)
+    got = ql_target(qnet, None, {"q": p}, obs2, None, rew, done, 0.9, "vdn")
+    want = rew + 0.9 * (1 - done) * q.max(-1).sum(-1)
+    assert jnp.allclose(got, want, atol=1e-5)
+    assert (q.max(-1) > q[..., 0]).any(), "degenerate fixture: action 0 is already the greedy one"
+    mixer = QMixer(n_agents=A)
+    st = jax.random.normal(jax.random.PRNGKey(2), (B, 7))
+    mp = mixer.init(jax.random.PRNGKey(3), jnp.zeros((1, A)), jnp.zeros((1, 7)))
+    gq = ql_target(qnet, mixer, {"q": p, "mix": mp}, obs2, st, rew, done, 0.9, "qmix")
+    wq = rew + 0.9 * (1 - done) * mixer.apply(mp, q.max(-1), st)
+    assert jnp.allclose(gq, wq, atol=1e-5)
+    return True
+
+
 def test_losses():
     from jax_port.backbones import MlpBackbone
     from jax_port.marl.paradigms import (AgentEncoder, AttnCritic,
@@ -197,6 +247,8 @@ def run_all():
     """Entry point used by tests.run_tests: every case, not just test_losses."""
     return {
         "battle_won": test_battle_won(),
+        "adapter_terminal_state": test_adapter_reads_terminal_state_and_counts_wins(),
+        "flat_ql_target": test_flat_ql_target_bootstraps_the_greedy_next_action(),
         "adapter": test_adapter(),
         "losses": test_losses(),
         "recurrent_ql_loss": test_recurrent_ql_loss(),

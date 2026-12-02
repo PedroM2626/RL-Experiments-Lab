@@ -34,6 +34,7 @@ from jax_port.backbones import BACKBONES
 from jax_port.exploration import Exploration
 from jax_port.networks import ActorCritic, ActorCriticXL, preprocess
 from jax_port.ppo import compute_gae, make_optimizer, make_update_fn
+from jax_port.procgen_kwargs import check_game, level_kwargs
 from jax_port.stack_env import StackVec
 from jax_port.temporal import MEM_DIM, MEM_LEN, TEMPORAL, make_mem_fns
 
@@ -73,6 +74,7 @@ def get_obs(obs_d, mode):
 def train(args, return_state=False):
     jax.config.update("jax_compilation_cache_dir",
                       os.environ.get("JAX_PORT_CACHE", "/tmp/jax_port_cache"))
+    check_game(args.game, args.distribution)
     rng = np.random.default_rng(args.seed)
     key = jax.random.PRNGKey(args.seed)
     device = jax.devices()[0]
@@ -102,8 +104,9 @@ def train(args, return_state=False):
                        distribution=args.distribution)
     else:
         env = ProcgenGym3Env(num=args.num_envs, env_name=args.game,
-                             num_levels=200, distribution_mode=args.distribution,
-                             rand_seed=args.seed)
+                             distribution_mode=args.distribution,
+                             rand_seed=args.seed,
+                             **level_kwargs(args.distribution, 200))
     n_actions = 15
     stoch = args.extractor == "vae"
     a2c = args.algo == "a2c"
@@ -345,6 +348,7 @@ def train(args, return_state=False):
 
     dt = time.perf_counter() - t0
     out = {"game": args.game, "seed": args.seed, "algo": args.algo,
+           "distribution": args.distribution,
            "extractor": args.extractor, "stack": args.stack,
            "obs_mode": mode, "augment": args.augment, "explore": args.explore,
            "explore_stats": exp.stats() if exp is not None else None,
@@ -383,7 +387,8 @@ def train(args, return_state=False):
         out["cross_game_response"] = cross_game_response(
             state, forward_fn, mode,
             games=getattr(args, "response_games", None) or None,
-            probe_seed=getattr(args, "probe_seed", 1042), device=device)
+            probe_seed=getattr(args, "probe_seed", 1042), device=device,
+            stack=args.stack)
         print("cross_game_response:", json.dumps(out["cross_game_response"]))
     with open(args.out, "w") as fh:
         json.dump(out, fh, indent=2)
@@ -405,8 +410,8 @@ def evaluate(state, forward_fn, args, device, mode, num_levels, seed,
         obs = ev.reset()
     else:
         ev = ProcgenGym3Env(num=args.eval_envs, env_name=args.game,
-                             num_levels=num_levels,
-                             distribution_mode=args.distribution, rand_seed=seed)
+                            distribution_mode=args.distribution, rand_seed=seed,
+                            **level_kwargs(args.distribution, num_levels))
         _, obs_d, _ = ev.observe()
         obs = get_obs(obs_d, mode)
     key = jax.random.PRNGKey(seed)
@@ -465,8 +470,9 @@ def build_parser():
                     help="Stacked frames (1=study; temporal uses 4)")
     ap.add_argument("--obs", default=None, choices=[None, "pixels", "vector"])
     ap.add_argument("--distribution", default="easy",
-                    choices=["easy", "hard", "extreme"],
-                    help="Procgen distribution_mode (easy=study)")
+                    choices=["easy", "hard", "extreme", "memory", "exploration"],
+                    help="Procgen distribution_mode (easy=study; memory and exploration: "
+                         "README 15.7-15.8)")
     ap.add_argument("--augment", default="none",
                     choices=["none", "crop", "color", "noise"])
     ap.add_argument("--explore", default="none",
