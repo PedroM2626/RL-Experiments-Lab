@@ -5,9 +5,11 @@ Theoretical Demarcation:
 In the literature of reinforcement learning and computer vision (e.g., Gelada et al., 2019;
 Stooke et al., 2021; Yarats et al., 2021):
 - Model-Free RL with Auxiliary Pretext Tasks: The modules below (VAE, AE, Recon, Contrastive)
-  serve as visual representation feature extractors (BaseFeaturesExtractor) trained under
-  auxiliary reconstruction or contrastive losses alongside model-free PPO. They do NOT learn
-  environmental transition dynamics p(s_{t+1}|s_t, a_t) to perform latent imagination rollouts.
+  are visual representation feature extractors (BaseFeaturesExtractor) whose architectures are
+  those of such pretext-task models. In the SB3 study they were trained by PPO alone (see
+  below), without the auxiliary reconstruction or contrastive losses the literature pairs them
+  with. They do NOT learn environmental transition dynamics p(s_{t+1}|s_t, a_t) to perform
+  latent imagination rollouts.
 - Model-Based Imagination RL (World Models): Architectures such as Dreamer (Hafner et al.,
   2020/2023) explicitly train a recurrent state space transition model (RSSM) and optimize
   the actor-critic entirely through imagined trajectories in latent space. In this repository,

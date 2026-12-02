@@ -1,6 +1,6 @@
 # Offline RL Benchmark and the Instrumentation Roadmap
 
-> Part of the study's documentation — start at the [README](../README.md). Section 6, including the roadmap table (§6.2) whose twelve items track every question this study opened and closed. Section numbers are the README's original ones, so every `§x.y` reference in the code, tests and other pages still names the same section.
+> Part of the study's documentation — start at the [README](../README.md). Section 6, including the roadmap table (§6.2) whose sixteen items track every question this study opened and closed. Section numbers are the README's original ones, so every `§x.y` reference in the code, tests and other pages still names the same section.
 
 ## 6. Offline RL Benchmark (Completed 25/09/2026)
 
@@ -25,7 +25,7 @@ Evaluated four canonical offline RL paradigms on an offline dataset of 100,000 t
 
 > **Scientific Insight:** In pixel-observation discrete control with sparse rewards and high adversary lethality (`bossfight`), autoregressive sequence modeling conditioned on desired future returns (`Decision Transformer`) successfully discovered positive reward trajectories ($0.60$ mean return), outperforming all three value-based and behavioral cloning baselines which collapsed to $0.00$ due to distributional shift and compounding error under unguided rollouts.
 
-### 6.2. Instrumentation Roadmap — 7 Prioritized Enhancements
+### 6.2. Instrumentation Roadmap — 16 Items (the First 7 Prioritized by `cost × value`)
 
 The primary leverage point was not accumulating more architectures, but rigorously instrumenting the existing set. Ranked by `cost × value`:
 

@@ -92,7 +92,7 @@ class LSTMAttentionExtractor(BaseFeaturesExtractor):
         return self.fc(pooled)
 
 class ViTExtractor(BaseFeaturesExtractor):
-    """ViT: 64 patches 16x16 → Transformer 4 layers"""
+    """ViT: 16 patches of 16x16 (a 4x4 grid of tokens) → Transformer 4 layers"""
     def __init__(self, obs_space, features_dim=512, patch=16, dim=128, depth=4, heads=4):
         super().__init__(obs_space, features_dim)
         hwc=_is_hwc(obs_space); self.is_hwc=hwc
