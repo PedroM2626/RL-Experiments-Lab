@@ -2,7 +2,7 @@
 
 > Part of the study's documentation — start at the [README](../README.md). Section 21. Section numbers are the README's original ones, so every `§x.y` reference in the code, tests and other pages still names the same section.
 
-## 21. Symbolic Regression as System Identification of the Benchmark (`symbolic_regression.py`)
+## 21. Symbolic Regression as System Identification of the Benchmark (`analysis/symbolic_regression.py`)
 
 Sections 3 and 15 report **what was measured**. This section asks the inverse question: is there a short closed-form law over the protocol variables that reproduces those measurements, and can it be used backwards — to recover the hidden configuration from an observed return, or to infer the budget a target return implies?
 
@@ -154,7 +154,7 @@ This is the same conclusion as section 3.13's budget-scaling experiment — a 5�
 
 | Artifact | Content |
 |---|---|
-| `symbolic_regression.py` | producer: loads the committed cells, runs P1/P2/P3 and the Pareto sweep, draws the three figures |
+| `analysis/symbolic_regression.py` | producer: loads the committed cells, runs P1/P2/P3 and the Pareto sweep, draws the three figures |
 | `results/symbolic_regression.json` | every number in this section, with `_provenance` (engine versions, search settings, budget support, leakage guard) |
 | `results/symbolic_regression_pareto.png` | nodes vs CV $R^2$, with the linear-in-$\log_{10}N$ reference line |
 | `results/symbolic_regression_scaling.png` | measured return vs budget per game, with the fitted per-decade slope |
@@ -162,13 +162,13 @@ This is the same conclusion as section 3.13's budget-scaling experiment — a 5�
 | `tests/test_symbolic_regression.py` | 11 tests: the no-leakage assertion, family-map completeness, Wilson interval behaviour, and a real gplearn fit that fails CI if the gplearn/scikit-learn interface drifts again |
 
 ```
-py -3.10 symbolic_regression.py            # full study (search: 1000 x 40)
-py -3.10 symbolic_regression.py --quick    # small search, for a fast local check
+py -3.10 -m analysis.symbolic_regression            # full study (search: 1000 x 40)
+py -3.10 -m analysis.symbolic_regression --quick    # small search, for a fast local check
 ```
 
 Dependencies are pinned in `requirements.txt`: `gplearn==0.4.2` with `scikit-learn==1.5.2`. The cap is not cosmetic — gplearn 0.4.2 calls an estimator helper that scikit-learn removed in 1.6, so with a current sklearn `SymbolicRegressor.fit` raises `AttributeError` instead of searching. That failure is caught by the CI test above rather than mid-study.
 
-### 21.9. The Same Questions with the Response as the Target (`response_identification.py`, 03/11/2026)
+### 21.9. The Same Questions with the Response as the Target (`analysis/response_identification.py`, 03/11/2026)
 
 Sections 21.3–21.6 asked their three questions of the *return*. Section 3.6 then established that return is not what separates the visual front ends and that the cross-game response measure is. This section asks P2, P1 and P3 again with the response as the observable, on the two grids that carry it:
 
@@ -208,7 +208,7 @@ Program-identical aliases count as one class: SB3 `recon` = `ae` and `c_aug_nois
 
 | Artifact | Content |
 |---|---|
-| `response_identification.py` | producer: P2 on both grids, the §21.5 defect re-run, P1/P3 slopes, linear and symbolic fits; `--check` re-derives and compares |
+| `analysis/response_identification.py` | producer: P2 on both grids, the §21.5 defect re-run, P1/P3 slopes, linear and symbolic fits; `--check` re-derives and compares |
 | `results/response_identification.json` | every number in this subsection, with `_provenance` (grids, alias merges, search settings) |
 | `jax_port/port_response_grid.json` | the port grid's per-cell returns and responses (§15.5) |
 | `tests/test_response_identification.py` | gates the artifact's freshness and the numbers quoted here |

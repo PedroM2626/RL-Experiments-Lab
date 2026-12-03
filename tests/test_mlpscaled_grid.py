@@ -14,8 +14,8 @@ import os
 
 import pytest
 
-from summarize_mlpscaled_grid import fold
-from docs_text import open_docs
+from analysis.summarize_mlpscaled_grid import fold
+from core.docs_text import open_docs
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(BASE, "results", "suite_validity_nenv16_mlp_scaled.json")

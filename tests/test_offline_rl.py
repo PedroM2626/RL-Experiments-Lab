@@ -3,7 +3,7 @@
 import numpy as np
 import torch
 
-from compare_offline_rl import (
+from experiments.compare_offline_rl import (
     BCPolicy,
     CQLAgent,
     DecisionTransformer,

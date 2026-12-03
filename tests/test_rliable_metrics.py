@@ -7,7 +7,7 @@ stratified inside each game.
 
 import numpy as np
 
-from rliable_metrics import (
+from core.rliable_metrics import (
     NUM_BOOTSTRAPS,
     compute_iqm,
     compute_mean,

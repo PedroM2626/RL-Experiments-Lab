@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from docs_text import open_docs
+from core.docs_text import open_docs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.path.join(ROOT, "results")
@@ -25,7 +25,7 @@ def docs():
 
 def test_folds_are_current():
     for mod, name in (("summarize_vae_clamped", "vae_nan_fix.json"), ("summarize_vit_tokens", "vit_token_pipeline.json")):
-        assert importlib.import_module(mod).fold() == _load(name), f"stale: rerun {mod}.py"
+        assert importlib.import_module(f"analysis.{mod}").fold() == _load(name), f"stale: rerun analysis/{mod}.py"
 
 
 def test_the_nan_is_a_float32_overflow_of_the_variance():

@@ -13,7 +13,7 @@ import re
 
 import numpy as np
 import pytest
-from docs_text import open_docs
+from core.docs_text import open_docs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.path.join(ROOT, "results")

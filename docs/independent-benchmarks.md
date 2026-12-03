@@ -4,7 +4,7 @@
 
 ## 11. Independent Benchmark — HRL vs Flat RL (jumper/plunder)
 
-> ⚠️ **Validity note (added 24/10/2026):** every arm here trains on the single-stream recipe (`DummyVecEnv` of one, `compare_hrl.py:74`), which §3.6.4–3.6.5 measured to kill observation-conditioning below ~4 distinct levels per update — the same caveat §3.13 carries. The temporal-abstraction findings stand as measurements of what each arm's *policy* does under this recipe; these arms were never audited with the cross-game response measure, so they must not be read as evidence about the visual/hierarchical front ends. The producers now print the thin-recipe warning and (since 24/10/2026) attach a `response_guard.py` row to every future run, so a re-run can carry the audit cheaply.
+> ⚠️ **Validity note (added 24/10/2026):** every arm here trains on the single-stream recipe (`DummyVecEnv` of one, `experiments/compare_hrl.py:74`), which §3.6.4–3.6.5 measured to kill observation-conditioning below ~4 distinct levels per update — the same caveat §3.13 carries. The temporal-abstraction findings stand as measurements of what each arm's *policy* does under this recipe; these arms were never audited with the cross-game response measure, so they must not be read as evidence about the visual/hierarchical front ends. The producers now print the thin-recipe warning and (since 24/10/2026) attach a `core/response_guard.py` row to every future run, so a re-run can carry the audit cheaply.
 
 > ⚠️ **Separated from the primary study:** Not incorporated into the scorecard of sections 3.x/6.1; tracked under dedicated logs/results (`logs_hrl/`, `results/hrl_results.json`).
 
@@ -14,14 +14,14 @@
 |---|---|---:|
 | `flat` | Standard PPO over all `15` primitive actions | `100k` |
 | `skip4` | Fixed action-repeat `4` (control: temporal abstraction **without** hierarchy) | `25k` |
-| `hrl` | PPO meta-controller selecting across `6` **fixed** sub-skills executed for `4` frames (options framework, `compare_hrl.py:34`) | `25k` |
-| `hrl_learned` | Jointly trained two-level hierarchy (`compare_hrl_learned.py`): meta-policy selects among `6` **learned latent skills** every `4` frames; low-level policy `π(a\|obs, z)` executes primitive actions; emergent specialization without explicit diversity incentives | `25k` meta + `100k` low |
+| `hrl` | PPO meta-controller selecting across `6` **fixed** sub-skills executed for `4` frames (options framework, `experiments/compare_hrl.py:34`) | `25k` |
+| `hrl_learned` | Jointly trained two-level hierarchy (`experiments/compare_hrl_learned.py`): meta-policy selects among `6` **learned latent skills** every `4` frames; low-level policy `π(a\|obs, z)` executes primitive actions; emergent specialization without explicit diversity incentives | `25k` meta + `100k` low |
 
-**Fixed Skills for the `hrl` Arm** (derived from empirical action space probing in `probe_actions.py` and official Procgen action mappings in `procgen/env.py`; `UP`=jump in `jumper`, `D`=shoot in `plunder`): `wait`, `left`, `right`, `jump|shoot`, `jump_left|shoot_left`, `jump_right|shoot_right`.
+**Fixed Skills for the `hrl` Arm** (derived from empirical action space probing in `experiments/probe_actions.py` and official Procgen action mappings in `procgen/env.py`; `UP`=jump in `jumper`, `D`=shoot in `plunder`): `wait`, `left`, `right`, `jump|shoot`, `jump_left|shoot_left`, `jump_right|shoot_right`.
 
 **Comparability Notes:** `hrl_learned` receives per-frame updates at the low level (gradient throughput comparable to `flat`) and utilizes truncation with bootstrapping at `HORIZON=256` frames (episodes in `jumper` exceed `500`; without this horizon ceiling the meta-policy would make too few decisions) — remaining arms operate on native episodic terminations. Models saved as `.pt` (meta+low-level weights) under `logs_hrl/hrl_zips/`, rather than SB3 `.zip`.
 
-**Protocol:** `2 games × 4 arms × 5 seeds = 40 runs` (`30` from `compare_hrl.py` + `10` from `compare_hrl_learned.py`, executed sequentially); training on `num_levels=200` `easy`; definitive evaluation on `100 eps` stochastic + `100 eps` deterministic (unseen `seed+1000`) + `15 eps` training. Data in `results/hrl_results.json`, analysis in `results/hrl_analysis.json` (`hrl_analysis.py`).
+**Protocol:** `2 games × 4 arms × 5 seeds = 40 runs` (`30` from `experiments/compare_hrl.py` + `10` from `experiments/compare_hrl_learned.py`, executed sequentially); training on `num_levels=200` `easy`; definitive evaluation on `100 eps` stochastic + `100 eps` deterministic (unseen `seed+1000`) + `15 eps` training. Data in `results/hrl_results.json`, analysis in `results/hrl_analysis.json` (`analysis/hrl_analysis.py`).
 
 ### 11.1. Results (Completed: `40/40`, `0 errors`)
 
@@ -34,7 +34,7 @@
 
 > **4 Findings:** (1) **`jumper`: Gain stems purely from temporal abstraction, not hierarchy** — `skip4` ≈ `hrl` (`3.7`) achieve `4×` the return of `flat` (`0.90`); sustaining directional jumps over `4` consecutive frames is what solves the game mechanics, and the fixed skill library added zero benefit beyond action-repeat. (2) **`hrl_learned` ranks between `flat` and temporal-abstraction arms in `jumper`** (`2.96`) — co-training meta and low-level controllers requires a larger sample budget to match hand-engineered macro-actions. (3) **`plunder`: `hrl_learned` is the sole winning arm** (`4.16` vs `3.53` flat, with lowest standard deviation `0.33`) — fixed 4-frame firing macros disrupt aiming timing, whereas learned latent skills adapt flexibly; fixed macro arms merely match `flat`. (4) **Deterministic evaluation collapses policies in `jumper`** (`0.38–0.66`, stochastic exploration is vital), but in `plunder`, `hrl_learned` stands out (`det 2.70` vs `≤1.32`) — learned hierarchy produces a more deterministically exploitable policy. Generalization gap for `plunder hrl_learned` is `+0.97` (the only non-trivial positive gap).
 
-**Floor check and retraction (added 03/12/2026, `results/random_floor_audit.json`).** None of these arms had been compared with a policy that never learned. A uniform-random policy under the same protocol (one env, unseen levels, `seed+1000`, 100 episodes, seeds 42–46; for `skip4` and `hrl` it picks at random among that arm's own macro-actions, `random_floor_sb3.py`) gives, paired by evaluation seed with 95% t-intervals:
+**Floor check and retraction (added 03/12/2026, `results/random_floor_audit.json`).** None of these arms had been compared with a policy that never learned. A uniform-random policy under the same protocol (one env, unseen levels, `seed+1000`, 100 episodes, seeds 42–46; for `skip4` and `hrl` it picks at random among that arm's own macro-actions, `experiments/random_floor_sb3.py`) gives, paired by evaluation seed with 95% t-intervals:
 
 | Arm | `jumper` arm / random | `jumper` arm − random | `plunder` arm / random | `plunder` arm − random |
 |---|---:|---:|---:|---:|
@@ -45,7 +45,7 @@
 
 > **RETRACTION (03/12/2026): findings 1–3 above are withdrawn.** In `jumper` no arm beats its own random policy: `flat` is far **below** it, and the other three are indistinguishable from it, so the `4×` of `skip4` over `flat` is a trained arm at random level against a trained arm that lost to random, not a benefit of temporal abstraction. In `plunder` the arm credited as "the sole winning arm", `hrl_learned` (`4.16`), does not beat a random action on every frame (`4.42`), and `flat` is below it. The only cell of the table that beats its own random policy is `skip4` on `plunder`. Finding 4's deterministic returns (`det 2.70` at most) are not above these stochastic floors either. The measured returns stand; the conclusions drawn from their order do not.
 
-### 11.2. Action-Repeat Duration Sweep ($k \in \{1, 2, 4, 8\}$) — Disentangling Physical Inertia from Hierarchy (`compare_action_repeat.py`, `jax_port/bench_action_repeat.py`)
+### 11.2. Action-Repeat Duration Sweep ($k \in \{1, 2, 4, 8\}$) — Disentangling Physical Inertia from Hierarchy (`experiments/compare_action_repeat.py`, `jax_port/bench_action_repeat.py`)
 
 A critical theoretical question emerged from the HRL benchmark (Section 11.1): **Was the observed advantage of `skip4` and `hrl` purely an artifact of physical inertia and reduced decision frequency, or does hierarchical structure provide genuine inductive value?**
 
@@ -78,7 +78,7 @@ No cell of the re-run is above its random policy, including `plunder` at `k=4` (
 
 ## 12. Independent Benchmark — Value-Based vs Policy-Based (starpilot/dodgeball/bossfight)
 
-> ⚠️ **Validity note (added 24/10/2026):** every arm here trains on the single-stream recipe (`DummyVecEnv` of one, `compare_algo_families.py:76`) — the same caveat §3.13 carries, and these arms were never audited with the cross-game response measure. The policy-vs-value conclusion stands as a measurement of this recipe's arms. Since 24/10/2026 the producer attaches a `response_guard.py` row to every future run (for the value-based arms it is a documented softmax-over-q pseudo-distribution, since DQN/QR-DQN have no stochastic head), so a re-run answers "were these policies even reading the screen?" for free.
+> ⚠️ **Validity note (added 24/10/2026):** every arm here trains on the single-stream recipe (`DummyVecEnv` of one, `experiments/compare_algo_families.py:76`) — the same caveat §3.13 carries, and these arms were never audited with the cross-game response measure. The policy-vs-value conclusion stands as a measurement of this recipe's arms. Since 24/10/2026 the producer attaches a `core/response_guard.py` row to every future run (for the value-based arms it is a documented softmax-over-q pseudo-distribution, since DQN/QR-DQN have no stochastic head), so a re-run answers "were these policies even reading the screen?" for free.
 
 > ⚠️ **Separated from the primary study** (which compared *architectures* with fixed `PPO`): Here, the independent variable is the **algorithmic optimization family**. Tracked in separate directories (`logs_algo/`, `results/algo_families_results.json`).
 
@@ -91,11 +91,11 @@ No cell of the re-run is above its random policy, including `plunder` at `k=4` (
 
 **Fairness Controls:** Identical visual backbone for all configurations (`CnnPolicy`/`NatureCNN` `512D`); `3 games × 4 algorithms × 5 seeds = 60 runs`; definitive evaluation (`100 eps` stochastic + `100 eps` deterministic unseen `seed+1000` + `15 train`).
 
-**Documented Adaptations for Small Budgets** (`compare_algo_families.py:32`): `buffer_size=100k` (standard `1M` overflows system RAM with raw image buffers), `learning_starts=5000` and `exploration_fraction=0.25` (standard Atari defaults of `50k`/`10%` would consume half of or bypass the budget entirely), `lr=1e-4` (DQN standard; `3e-4` destabilizes TD-error updates), `train_freq=4`, `gradient_steps=1`, `target_update_interval=500`, `batch=64`.
+**Documented Adaptations for Small Budgets** (`experiments/compare_algo_families.py:32`): `buffer_size=100k` (standard `1M` overflows system RAM with raw image buffers), `learning_starts=5000` and `exploration_fraction=0.25` (standard Atari defaults of `50k`/`10%` would consume half of or bypass the budget entirely), `lr=1e-4` (DQN standard; `3e-4` destabilizes TD-error updates), `train_freq=4`, `gradient_steps=1`, `target_update_interval=500`, `batch=64`.
 
-> ⚠️ **Fairness Limitation (Design Decision):** The comparison applies *best-practice defaults per algorithm family* (`lr 3e-4` policy vs `lr 1e-4` value), rather than an *identical configuration*. Imposing `3e-4` uniformly risked measuring "DQN diverges under excessive learning rates" rather than assessing the value-based paradigm itself. In the absence of an exhaustive learning rate sweep, conclusions remain conditioned on standard defaults — the **sensitivity test** `lr_sensitivity.py` (section 12.2: `dqn`/`qrdqn` trained at `3e-4` on `starpilot`, the game exhibiting the widest gap, `10 runs`) verified whether learning rate disparity explained the deficit. **Empirical outcome (section 12.2): It does not** — `dqn 0.65→0.66`, `qrdqn 1.04→1.25` (well within standard error).
+> ⚠️ **Fairness Limitation (Design Decision):** The comparison applies *best-practice defaults per algorithm family* (`lr 3e-4` policy vs `lr 1e-4` value), rather than an *identical configuration*. Imposing `3e-4` uniformly risked measuring "DQN diverges under excessive learning rates" rather than assessing the value-based paradigm itself. In the absence of an exhaustive learning rate sweep, conclusions remain conditioned on standard defaults — the **sensitivity test** `experiments/lr_sensitivity.py` (section 12.2: `dqn`/`qrdqn` trained at `3e-4` on `starpilot`, the game exhibiting the widest gap, `10 runs`) verified whether learning rate disparity explained the deficit. **Empirical outcome (section 12.2): It does not** — `dqn 0.65→0.66`, `qrdqn 1.04→1.25` (well within standard error).
 
-**Status:** Completed (`60/60`, `0 errors`, runtime `~9h` from `01/09 20:09` to `02/09 05:12`). Data in `results/algo_families_results.json`, analysis in `results/algo_families_analysis.json` (`algo_analysis.py`).
+**Status:** Completed (`60/60`, `0 errors`, runtime `~9h` from `01/09 20:09` to `02/09 05:12`). Data in `results/algo_families_results.json`, analysis in `results/algo_families_analysis.json` (`analysis/algo_analysis.py`).
 
 ### 12.1. Results (Stochastic Unseen `100 eps`, Mean ± Std Across `5 seeds`)
 
@@ -110,7 +110,7 @@ No cell of the re-run is above its random policy, including `plunder` at `k=4` (
 
 **Floor check (added 03/12/2026, `results/random_floor_audit.json`).** A uniform-random policy under this protocol scores `starpilot` 1.55, `dodgeball` 0.60 and `bossfight` 0.04. Paired by seed (95% t-intervals): on `starpilot` `ppo` is above it (+0.74 [0.21, 1.27]) and so is `a2c` (+0.84 [0.51, 1.17]), `dqn` is below it (−0.89 [−1.60, −0.18]) and `qrdqn` is not distinguishable (−0.50 [−1.14, 0.13]); on `dodgeball` no arm is above it and `dqn` is below (−0.42 [−0.70, −0.15]); on `bossfight` no arm is distinguishable from it. Finding 1 therefore holds on `starpilot` only, and means something more specific there: the policy-gradient arms learned and the value-based arms did not (the three-game family average of the value-based pair, `0.47`, is below the random policy's `0.73`). **Findings 2 and 3 are withdrawn:** "QR-DQN is the sole leading algorithm on `bossfight`" and "A2C collapses on `bossfight`" both order policies that cannot be told apart from random.
 
-### 12.2. Learning Rate Sensitivity Test — Is the Deficit an Artifact of `1e-4`? (`lr_sensitivity.py`, Completed: `10/10`)
+### 12.2. Learning Rate Sensitivity Test — Is the Deficit an Artifact of `1e-4`? (`experiments/lr_sensitivity.py`, Completed: `10/10`)
 
 `dqn`/`qrdqn` retrained at `3e-4` (matching PPO/A2C) on `starpilot` (the largest gap game), `5 seeds`, identical protocol. Data in `results/lr_sensitivity_results.json`:
 

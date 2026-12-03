@@ -15,7 +15,7 @@ import os
 
 import pytest
 
-import response_guard as RG
+from core import response_guard as RG
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -61,10 +61,10 @@ def test_new_recipes_never_write_into_the_published_artifact(recipe, tag):
 
 
 def test_every_procgen_producer_is_on_the_shared_recipe():
-    found = {os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "compare_*.py"))}
+    found = {os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "experiments", "compare_*.py"))}
     assert found == set(PRODUCERS) | EXCLUDED, "a new compare_*.py must be classified here"
     for name in PRODUCERS:
-        with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "experiments", name), encoding="utf-8") as f:
             src = f.read()
         ast.parse(src)
         assert "add_recipe_args(parser)" in src, f"{name}: no --n-envs/--published-recipe CLI"
@@ -75,10 +75,10 @@ def test_every_procgen_producer_is_on_the_shared_recipe():
 
 
 def test_train_functions_default_to_sixteen_envs():
-    import compare_suite as CS
-    import compare_new_archs as CNA
-    import compare_budget_scaling as CBS
-    import compare_suite_retrain as CSR
+    from experiments import compare_suite as CS
+    from experiments import compare_new_archs as CNA
+    from experiments import compare_budget_scaling as CBS
+    from experiments import compare_suite_retrain as CSR
     for fn in (CS.train_one, CNA.train_one, CBS.train_one, CSR.train_one):
         p = inspect.signature(fn).parameters
         assert (p["n_envs"].default, p["n_steps"].default) == (16, 256), fn

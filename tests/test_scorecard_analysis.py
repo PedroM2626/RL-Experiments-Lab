@@ -13,7 +13,7 @@ import sys
 
 import pytest
 
-from scorecard_analysis import load_per_seed, tb_run_cells
+from analysis.scorecard_analysis import load_per_seed, tb_run_cells
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORDER = ["maze_ppo", "maze_icm", "maze_rnd", "maze_ngu"]

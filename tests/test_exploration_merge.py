@@ -15,7 +15,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from merge_exploration_remeasure import load_runs, verify_bonus_fired
+from analysis.merge_exploration_remeasure import load_runs, verify_bonus_fired
 
 SEEDS = (42, 43, 44, 45, 46)
 CONFIGS = [f"{g}_{a}" for g in ("maze", "heist") for a in ("ppo", "icm", "rnd", "ngu")]

@@ -11,7 +11,7 @@ import sys
 
 import pytest
 
-from docs_text import read_docs
+from core.docs_text import read_docs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -54,7 +54,7 @@ def arms_with(audit, source, game, what):
 
 
 def test_artifact_is_current():
-    out = subprocess.run([sys.executable, os.path.join(ROOT, "summarize_random_floor.py"), "--check"],
+    out = subprocess.run([sys.executable, "-m", "analysis.summarize_random_floor", "--check"],
                          capture_output=True, text=True, cwd=ROOT)
     assert out.returncode == 0, out.stdout + out.stderr
 

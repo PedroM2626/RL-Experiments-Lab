@@ -10,7 +10,7 @@ c_aug_noise_drop).
 import numpy as np
 import torch
 
-from compare_augment_contrastive import ContrastiveNoise, ContrastivePixelDrop
+from experiments.compare_augment_contrastive import ContrastiveNoise, ContrastivePixelDrop
 from models.world_model_extractors import (AEExtractor, ContrastiveExtractor,
                                            ReconBottleneckExtractor, ReconExtractor)
 
@@ -87,7 +87,7 @@ def test_c_aug_noise_drop_is_a_distinct_program():
 
 
 def test_audit_registry_keeps_the_published_sixteen_and_the_opt_ins():
-    import audit_suite_validity as A
+    from diagnostics import audit_suite_validity as A
     assert len(A.PUBLISHED_ARMS) == 16
     assert A.PUBLISHED_ARMS == [
         "vae", "ae", "recon", "contrastive",

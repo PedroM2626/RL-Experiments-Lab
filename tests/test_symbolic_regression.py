@@ -14,7 +14,7 @@ import math
 import numpy as np
 import pytest
 
-import symbolic_regression as SR
+from analysis import symbolic_regression as SR
 
 
 def _rows():

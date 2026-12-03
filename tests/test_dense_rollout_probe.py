@@ -20,8 +20,8 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from diagnose_policy_saturation import Watcher  # noqa: E402
-from docs_text import open_docs
+from diagnostics.diagnose_policy_saturation import Watcher  # noqa: E402
+from core.docs_text import open_docs
 
 RESULTS = os.path.join(ROOT, "results")
 README = os.path.join(ROOT, "README.md")
@@ -99,7 +99,7 @@ def test_parallel_envs_get_distinct_level_streams():
     """16 envs on one seed would be 16 copies of the same trajectory and the
     intervention would be empty. The factory must offset the seed by rank, and the
     model must consume n_steps from the command line, not the published constant."""
-    with open(os.path.join(ROOT, "diagnose_policy_saturation.py"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "diagnostics", "diagnose_policy_saturation.py"), encoding="utf-8") as f:
         src = f.read()
     assert "seed=args.seed + rank" in src, "envs no longer get per-rank seeds"
     assert "range(args.n_envs)" in src, "the vec env no longer has n_envs members"

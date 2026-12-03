@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from docs_text import open_docs
+from core.docs_text import open_docs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "jax_port"))

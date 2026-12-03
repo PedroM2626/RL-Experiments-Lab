@@ -9,7 +9,7 @@ import gymnasium as gymn
 import numpy as np
 import pytest
 
-from benchmark_lib import evaluate_model_protocol, make_eval_env
+from core.benchmark_lib import evaluate_model_protocol, make_eval_env
 
 try:
     import procgen  # noqa: F401

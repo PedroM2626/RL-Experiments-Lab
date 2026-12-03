@@ -11,7 +11,7 @@ import os
 import sys
 
 import pytest
-from docs_text import open_docs
+from core.docs_text import open_docs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -147,7 +147,7 @@ def test_the_two_lever_extractors_build_and_do_what_they_say():
     import numpy as np
     import torch
 
-    from diagnose_policy_saturation import ScaledFlattenExtractor, ViTMaxPoolExtractor
+    from diagnostics.diagnose_policy_saturation import ScaledFlattenExtractor, ViTMaxPoolExtractor
     vec = gymn.spaces.Box(low=0, high=255, shape=(256,), dtype=np.uint8)
     e = ScaledFlattenExtractor(vec)
     out = e(torch.randint(0, 255, (2, 256), dtype=torch.uint8))

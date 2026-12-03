@@ -7,7 +7,7 @@ strictly between -- so the paragraph's numbers cannot drift from the data.
 """
 import json
 import os
-from docs_text import open_docs
+from core.docs_text import open_docs
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(BASE, "results", "occlusion_summary.json")

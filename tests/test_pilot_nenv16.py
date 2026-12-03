@@ -16,9 +16,9 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import compare_new_archs as CNA  # noqa: E402
-import compare_suite as CS  # noqa: E402
-from docs_text import open_docs
+from experiments import compare_new_archs as CNA  # noqa: E402
+from experiments import compare_suite as CS  # noqa: E402
+from core.docs_text import open_docs
 
 RESULTS = os.path.join(ROOT, "results")
 README = os.path.join(ROOT, "README.md")
@@ -65,7 +65,7 @@ def test_the_published_train_one_path_stays_reachable():
     audits were produced at 1 x 256, and their reproducibility is a published claim -- so the
     audit's own entry point keeps 1 as its default and hands it to train_one explicitly."""
     import inspect
-    import audit_suite_validity as A
+    from diagnostics import audit_suite_validity as A
     for fn in (CS.train_one, CNA.train_one):
         sig = inspect.signature(fn)
         assert sig.parameters["n_envs"].default == 16, fn

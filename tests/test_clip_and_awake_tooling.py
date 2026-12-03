@@ -24,8 +24,8 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from keep_awake import hold  # noqa: E402
-from record_game_clips import GAMES, LINE_H, render, wrap  # noqa: E402
+from core.keep_awake import hold  # noqa: E402
+from reporting.record_game_clips import GAMES, LINE_H, render, wrap  # noqa: E402
 
 ES_CONTINUOUS = 0x80000000
 ES_SYSTEM_REQUIRED = 0x00000001
@@ -98,7 +98,7 @@ def test_keep_awake_releases_the_flag_even_if_the_wait_raises(tmp_path, monkeypa
     def exploding_exists(_path):
         raise RuntimeError("simulated failure while waiting")
 
-    monkeypatch.setattr("keep_awake.os.path.exists", exploding_exists)
+    monkeypatch.setattr("core.keep_awake.os.path.exists", exploding_exists)
     with pytest.raises(RuntimeError):
         hold("whatever", max_hours=1, poll=1, set_state=calls.append)
     monkeypatch.undo()

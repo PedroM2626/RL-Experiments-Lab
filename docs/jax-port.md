@@ -30,7 +30,7 @@ Removal is framed not as lost effort, but as an essential measure of internal va
 
 **Archived from the working tree (preserved in Git history):** `src/` (JAX trainers: `ppo.py`, `dqn.py`, `marl_*`, `continuous_rl.py`, `offline_rl.py`, `recurrent_ppo.py`, `eval_utils.py`, `procgen_parity_modules.py`, `procgen_env.py`, `procgen_ppo.py`), `experiments/` (12 JAX/Craftax/Brax/MARL benchmarks), `figures/` (9 JAX figures), `results/` JAX artifacts (`*_benchmarks_results.json`, `boxing_*`, `dataset_boxing_expert.npz`, `procgen_parity_master_results.json`, `combinatorial_grid_results.json`, `results/logs/`, `boxing_final_results.txt`), standalone scripts (`run_all_procgen_combinations.py`, `run_combinatorial_grid.py`, `run_convergence_*.sh`, `run_full_benchmark.py`, `run_smoke_test.py`, `bench_*.py`, `smoke_procgen.py`, `diag_env.sh`, `probe_procgen.sh`, `setup_procgen_env.sh`, `_verify_pg.py`, `_probe_pg3.py`), and build caches (`.jax_compile_cache/`, `__pycache__/`).
 
-**Restored to state `4f84ed3`:** All root `compare_*.py` scripts, `models/` (`sb3_extractors.py`, `cnn_attention.py`, `cnn_classic.py`, `combined_extractors.py`, `world_model_extractors.py`), `procgen_wrapper.py`, `*_analysis.py`, `re_eval_*.py`, `visualize_*.py`, pinned `requirements.txt` (ProcGen), original `.gitignore`, and original `results/` (JSONs + PNGs for sections 3–12).
+**Restored to state `4f84ed3`:** All root `compare_*.py` scripts, `models/` (`sb3_extractors.py`, `cnn_attention.py`, `cnn_classic.py`, `combined_extractors.py`, `world_model_extractors.py`), `core/procgen_wrapper.py`, `*_analysis.py`, `re_eval_*.py`, `visualize_*.py`, pinned `requirements.txt` (ProcGen), original `.gitignore`, and original `results/` (JSONs + PNGs for sections 3–12).
 
 > **Accuracy note (23/09/2026):** "preserved in Git history" holds for the bulk of the inventory — `git log --all --diff-filter=A --name-only` confirms 29 `src/` modules, 20+ `experiments/` benchmarks and the JAX `results/*.json` artifacts are retrievable (e.g. `git show 5e88c16:src/ppo.py`). It does **not** hold for every name in the list above: the throwaway helper scripts `setup_procgen_env.sh`, `probe_procgen.sh`, `diag_env.sh`, `smoke_procgen.py`, `_verify_pg.py` and `_probe_pg3.py`, plus `boxing_final_results.txt` and `combinatorial_grid_results.json`, were never committed and are gone. They were scratch tooling and one duplicate of `combinatorial_matrix_results.json`, so nothing in sections 1–19 depends on them.
 
@@ -71,7 +71,7 @@ As a prerequisite for PA0, running background workloads were safely terminated (
 | # | Diagnostic Symptom | Root Cause | Implemented Resolution |
 |---|---|---|---|
 | 1 | `numpy` ABI conflict: `procgen` requires `numpy<2.0`, but default JAX installation pulled `numpy 2.2.6` | Divergent dependency bounds (legacy C++ extension vs modern JAX ecosystem) | Pinned `numpy==1.26.4` in the port venv; residual `ml-dtypes` warning is harmless (GPU test kernel executed successfully) |
-| 2 | Initial test script targeted `gymnasium`, but ProcGen registers within `gym 0.26.2` (legacy 4-tuple `step` API) | Original study bridges this via wrapper (`procgen_wrapper.py`); probe script attempted direct lookup in the wrong namespace | Updated verification script (`_verify_pg.py`) to legacy `gym` API; explored vectorized C++ interface in `_probe_pg3.py` (`gym3`) |
+| 2 | Initial test script targeted `gymnasium`, but ProcGen registers within `gym 0.26.2` (legacy 4-tuple `step` API) | Original study bridges this via wrapper (`core/procgen_wrapper.py`); probe script attempted direct lookup in the wrong namespace | Updated verification script (`_verify_pg.py`) to legacy `gym` API; explored vectorized C++ interface in `_probe_pg3.py` (`gym3`) |
 
 **Validation (Gate Cleared, Re-verified on 04/09/2026).** Following adjustments, `PROCGEN_JAX_OK` was achieved in headless WSL2 under `py3.10`: `coinrun` initializes with observation shape `(64,64,3)` `uint8` and `Discrete(15)` action space, and JAX executes on `cuda:0` (verified: `jax 0.6.2`, `devices=[CudaDevice(id=0)]`, matmul reduction produces `1073741824.0`). Verified stack: `JAX 0.6.2` + `flax 0.10.7` + `optax 0.2.8` + `numpy 1.26.4` + `procgen 0.10.7` (with `gym 0.26.2`, `gymnasium 1.3.0`, `gym3 0.3.3`).
 
@@ -118,7 +118,7 @@ Source: `jax_port/pa1_throughput.json`. Standard `gym`/`np.bool8` deprecation wa
 
 ### 15.2. PA2-Speed — Active PPO Training at 7.0–8.6k SPS (04/09/2026, `/root/procgen-jax`, WSL2, RTX 4070 Laptop)
 
-Learner components: `jax_port/networks.py` (NatureCNN matching `models/sb3_extractors.py:8`, NHWC layout), `jax_port/ppo.py` (clipped surrogate objective, value clipping, entropy bonus; lr 3e-4, γ 0.99, λ 0.95, clip 0.2, 3 epochs, vf 0.5, ent 0.01, grad clip 0.5, adv norm — matching study hyperparameters in `compare_suite.py:26`), `jax_port/train.py` (64 C++ `gym3` environments, rollout 128, minibatch 1024).
+Learner components: `jax_port/networks.py` (NatureCNN matching `models/sb3_extractors.py:8`, NHWC layout), `jax_port/ppo.py` (clipped surrogate objective, value clipping, entropy bonus; lr 3e-4, γ 0.99, λ 0.95, clip 0.2, 3 epochs, vf 0.5, ent 0.01, grad clip 0.5, adv norm — matching study hyperparameters in `experiments/compare_suite.py:26`), `jax_port/train.py` (64 C++ `gym3` environments, rollout 128, minibatch 1024).
 
 ```bash
 wsl -e env PYTHONPATH=/mnt/c/Users/Acer/Downloads/MLE \
@@ -138,11 +138,11 @@ Sources: `jax_port/pa2_coinrun_100k.json`, `jax_port/pa2_starpilot_100k.json`.
 
 **Parity Considerations.** Acceptance criteria for the JAX port: **reproduce ranking orders and statistical error bounds within inter-seed variance**, rather than maximizing throughput in isolation.
 
-**Artifact Organization.** Port implementation resides within `jax_port/`: core modules (`vector_env.py`, `bench_throughput.py`, `networks.py`, `backbones.py`, `ppo.py`, `dqn.py`, `augment.py`, `exploration.py`), trainers (`train.py`, `train_dqn.py`, `train_hrl.py`), verification suite (`stats.py`, `run_grade.py`, `tests/`), controlled benchmark scripts (`bench_sb3_paired.py` at root + `paired_*.json`), and empirical outputs (`pa1_*`, `pa2_*`). Root study files (`models/`, `results/`) remain intact.
+**Artifact Organization.** Port implementation resides within `jax_port/`: core modules (`vector_env.py`, `bench_throughput.py`, `networks.py`, `backbones.py`, `ppo.py`, `dqn.py`, `augment.py`, `exploration.py`), trainers (`train.py`, `train_dqn.py`, `train_hrl.py`), verification suite (`stats.py`, `run_grade.py`, `tests/`), controlled benchmark scripts (`experiments/bench_sb3_paired.py` at root + `paired_*.json`), and empirical outputs (`pa1_*`, `pa2_*`). Root study files (`models/`, `results/`) remain intact.
 
 ### 15.3. Controlled Benchmark Comparison — Identical System, Same Day (05/09/2026, `coinrun`, 100k Steps, Seed 42)
 
-Benchmarking conditions: Training loop wall-clock time isolated (excluding environment initialization, evaluation callbacks, and disk serialization); identical PPO hyperparameters (lr 3e-4, n_steps 256, 3 epochs, γ 0.99, λ 0.95, clip 0.2); sequential execution on the same RTX 4070 Laptop. Configurations: **A** SB3 matching original study (`DummyVecEnv` n=1, batch 64, `bench_sb3_paired.py`); **B** Parallel SB3 (`SubprocVecEnv` n=64, batch 1024); **C** JAX (`jax_port/train.py`, 64 envs `gym3`, batch 1024).
+Benchmarking conditions: Training loop wall-clock time isolated (excluding environment initialization, evaluation callbacks, and disk serialization); identical PPO hyperparameters (lr 3e-4, n_steps 256, 3 epochs, γ 0.99, λ 0.95, clip 0.2); sequential execution on the same RTX 4070 Laptop. Configurations: **A** SB3 matching original study (`DummyVecEnv` n=1, batch 64, `experiments/bench_sb3_paired.py`); **B** Parallel SB3 (`SubprocVecEnv` n=64, batch 1024); **C** JAX (`jax_port/train.py`, 64 envs `gym3`, batch 1024).
 
 | Arm | Steps | Training Wall-Clock | **SPS** | Source |
 |---|---|---:|---:|---|
@@ -164,9 +164,9 @@ Each component of the original study corresponds to a JAX module in `jax_port/`,
 | Primary Study (sections 1–12) | JAX Port Implementation | Executed Verification Test |
 |---|---|---|
 | 16-Architecture Suite (`compare_suite/new_archs/combined`, §3) | `backbones.py` (13 extractors) + `train.py --extractor` | Zoo 13/13 shapes+parameters (§15.4.1); smoke training 8/8; mini-grid 16 cells OK |
-| `mlp_vector` (`procgen_wrapper.py:55`, §3.12) | `--obs vector` mode (luminance + mean pooling, no cv2 dependency) | Smoke training verified; `test_smoke` suite uses this pipeline |
+| `mlp_vector` (`core/procgen_wrapper.py:55`, §3.12) | `--obs vector` mode (luminance + mean pooling, no cv2 dependency) | Smoke training verified; `test_smoke` suite uses this pipeline |
 | Augmentations: crop/color/noise (§3.3/3.11) | `augment.py` (p=0.5/float) + `--augment` | Smoke crop and contrastive+noise verified |
-| ICM/RND/NGU (`compare_maze_heist.py:16`, §3.6) | `exploration.py` (beta=0.01, online/step, inverse dynamics behavior documented) | Smoke maze-ICM/RND/NGU + heist-RND verified |
+| ICM/RND/NGU (`experiments/compare_maze_heist.py:16`, §3.6) | `exploration.py` (beta=0.01, online/step, inverse dynamics behavior documented) | Smoke maze-ICM/RND/NGU + heist-RND verified |
 | LSTM-Attention stateless (§3.5) | `LSTMAttention` (repeat-4 + BiLSTM + MHA) | Output shapes and smoke training verified |
 | VAE/AE/Recon/Contrastive (§3.2) | `VAEBackbone` (reparameterization) + twins `ae`/`recon` ≡ classic + `contrastive` ≡ classic+noise | Smoke vae/ae/contrastive+noise verified |
 | PPO/A2C/DQN/QR-DQN (§12) | `train.py --algo`, `dqn.py` + `train_dqn.py` (100k buffer, eps 1→0.05 over 25%, lr 1e-4, QR-200, `--lr` sensitivity) | Smoke dqn/qrdqn/a2c verified |
@@ -174,7 +174,7 @@ Each component of the original study corresponds to a JAX module in `jax_port/`,
 | Evaluation: 100+100+15, generalization gap (§3.10–12) | `--eval-eps/--eval-det-eps/--eval-train-eps` + `gen_gap` across 3 trainers | Regression tested across PPO/DQN/HRL |
 | Statistics: CI/Cohen/AUC (§3.8–3.9) | `stats.py` (Student's t, Cohen's d, trapezoidal integration) | `test_stats` validated against analytical values |
 | Grids + budget scaling + hard + pilot + extensions (§2–3.13) | `run_grade.py` (suites: main/exploration/algo/hrl/budget/hard/pilot/spr/gnn/aux, `--distribution`, resume via `master.json`) + `spr.py` + `contrast.py` | Mini-grid 26/26 cells verified (§15.4.1) |
-| Controlled SB3 vs JAX Benchmark (§15.3) | `bench_sb3_paired.py` + `paired_*.json` | Arms A/B/C empirically profiled |
+| Controlled SB3 vs JAX Benchmark (§15.3) | `experiments/bench_sb3_paired.py` + `paired_*.json` | Arms A/B/C empirically profiled |
 | Cross-game response measure (§3.6.2, §0.1) | `jax_port/response.py` + `train.py --response` (added 24/10/2026) | `test_response`: TV helper + full-measure smoke on a built policy (§19); in-venv smoke: `classic`/maze 20k steps → TV `0.139`, `2` argmax, responsive |
 
 #### 15.4.1. Empirical Test Evidence (05/09/2026, `/root/procgen-jax`, RTX 4070)
@@ -548,6 +548,6 @@ What this is and is not:
 ## 16. Process References (Beyond Section 10)
 
 - Gate PA0 and Environment: PPA `deadsnakes` (Python 3.10 on Ubuntu 24.04); wheel `procgen-0.10.7-cp310-cp310-manylinux`; `jax[cuda12]`; pins: `numpy==1.26.4`, `gym==0.26.2`, `flax==0.10.7`, `optax==0.2.8`, `JAX==0.6.2`.
-- Gym/Gymnasium API Boundaries: `procgen_wrapper.py:6,55,85` (original study) serving as the baseline interface specification.
-- GPU Workload Discipline: Single active process on 8 GB VRAM; graceful termination with serialized state checkpoints (established in `compare_suite_retrain.py`).
+- Gym/Gymnasium API Boundaries: `core/procgen_wrapper.py:6,55,85` (original study) serving as the baseline interface specification.
+- GPU Workload Discipline: Single active process on 8 GB VRAM; graceful termination with serialized state checkpoints (established in `experiments/compare_suite_retrain.py`).
 - Reference Hardware Environment: `WSL2 Ubuntu 24.04`, `NVIDIA RTX 4070 Laptop 8 GB`, `cuda:0`, `Python 3.10.11` (original study) / dedicated `py3.10` venv (JAX port).

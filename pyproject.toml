@@ -21,6 +21,8 @@ select = ["F401", "F541", "F811", "F841"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# the packages of the study (core, experiments, ...) are imported from the repository root
+pythonpath = ["."]
 python_files = ["test_*.py"]
 addopts = "-q"
 filterwarnings = [

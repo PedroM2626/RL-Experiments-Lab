@@ -15,9 +15,9 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import compare_new_archs as CNA  # noqa: E402
-import compare_suite as CS  # noqa: E402
-from audit_suite_validity import ARMS, BY_NAME, EXTRA_ARMS, PUBLISHED_ARMS, merge  # noqa: E402
+from experiments import compare_new_archs as CNA  # noqa: E402
+from experiments import compare_suite as CS  # noqa: E402
+from diagnostics.audit_suite_validity import ARMS, BY_NAME, EXTRA_ARMS, PUBLISHED_ARMS, merge  # noqa: E402
 
 PUBLISHED = (
     [k for k, _cls, _kw in CS.WORLD_CONFIGS]
@@ -49,7 +49,7 @@ def test_audit_reuses_the_producers_and_does_not_rebuild_ppo():
     An audit that trains with its own PPO call would answer a different question than the one
     the README asks, and the drift would be invisible in the results file.
     """
-    with open(os.path.join(ROOT, "audit_suite_validity.py"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "diagnostics", "audit_suite_validity.py"), encoding="utf-8") as f:
         tree = ast.parse(f.read())
     src = ast.unparse(tree)
     assert "PPO(" not in src, "the audit builds its own PPO; it must call compare_*.train_one"

@@ -6,7 +6,7 @@ with no known producer; these assertions keep that from recurring silently.
 
 import os
 
-from report_figures import PROVENANCE, REBUILDABLE, load_legacy, readme_figures
+from reporting.report_figures import PROVENANCE, REBUILDABLE, load_legacy, readme_figures
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def test_every_embedded_figure_exists_and_is_mapped():
