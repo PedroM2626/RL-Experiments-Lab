@@ -194,27 +194,27 @@
     },
     "maze_icm": {
       "v30": 2.8,
-      "v100": 2.76
+      "v100": 2.36
     },
     "maze_ngu": {
       "v30": 2.467,
-      "v100": 2.8
+      "v100": 2.76
     },
     "maze_ppo": {
       "v30": 2.467,
-      "v100": 2.8
+      "v100": 2.58
     },
     "maze_rnd": {
       "v30": 2.467,
-      "v100": 2.8
+      "v100": 2.54
     },
     "heist_icm": {
       "v30": 0.733,
-      "v100": 0.72
+      "v100": 0.6
     },
     "heist_ngu": {
       "v30": 0.667,
-      "v100": 0.72
+      "v100": 0.8
     },
     "heist_ppo": {
       "v30": 0.667,
@@ -222,7 +222,7 @@
     },
     "heist_rnd": {
       "v30": 0.667,
-      "v100": 0.72
+      "v100": 1.04
     }
   },
   "rank_changes": {
@@ -411,54 +411,46 @@
         1,
         4
       ],
-      "heist_ngu": [
-        2,
-        1
-      ],
-      "heist_ppo": [
-        3,
-        2
-      ],
       "heist_rnd": [
         4,
-        3
+        1
       ]
     }
   },
   "global100": {
-    "wm_contrastive": 0.983,
-    "aug_noise": 0.983,
-    "impoola": 1.172,
-    "cnn_mlp_vector": 1.425,
-    "wm_recon": 1.117,
-    "cnn_spatial": 1.277,
-    "cnn_cbam": 1.232,
-    "aug_crop": 1.254,
-    "impala": 1.067,
     "aug_color": 1.007,
+    "aug_crop": 1.254,
+    "aug_noise": 0.983,
+    "cnn_cbam": 1.232,
     "cnn_classic": 1.135,
-    "wm_vae": 1.092,
-    "wm_ae": 1.022,
-    "resnet18": 1.339,
+    "cnn_mlp_vector": 1.425,
+    "cnn_spatial": 1.277,
+    "impala": 1.067,
+    "impoola": 1.172,
     "lstm_attention": 1.263,
-    "vit": 1.007
+    "resnet18": 1.339,
+    "vit": 1.007,
+    "wm_ae": 1.022,
+    "wm_contrastive": 0.983,
+    "wm_recon": 1.117,
+    "wm_vae": 1.092
   },
   "global30": {
+    "aug_color": 1.018,
+    "aug_crop": 1.307,
+    "aug_noise": 1.038,
+    "cnn_cbam": 1.235,
+    "cnn_classic": 1.16,
+    "cnn_mlp_vector": 1.36,
+    "cnn_spatial": 1.351,
+    "impala": 1.122,
+    "impoola": 1.249,
+    "lstm_attention": 1.313,
+    "resnet18": 1.327,
+    "vit": 1.024,
+    "wm_ae": 1.127,
     "wm_contrastive": 1.038,
     "wm_recon": 1.049,
-    "impoola": 1.249,
-    "cnn_mlp_vector": 1.36,
-    "aug_noise": 1.038,
-    "cnn_spatial": 1.351,
-    "cnn_cbam": 1.235,
-    "aug_crop": 1.307,
-    "impala": 1.122,
-    "aug_color": 1.018,
-    "cnn_classic": 1.16,
-    "wm_vae": 0.921,
-    "wm_ae": 1.127,
-    "resnet18": 1.327,
-    "lstm_attention": 1.313,
-    "vit": 1.024
+    "wm_vae": 0.921
   }
 }

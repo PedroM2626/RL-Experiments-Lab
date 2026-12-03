@@ -65,7 +65,7 @@ print('\n' + '=' * 80)
 print('SUITE GLOBAL RANKING @100 vs @30')
 print('=' * 80)
 def suite_global(agg):
-    archs = set(k.split('_', 1)[1] for g in games[:3] for k in agg if k.startswith(g + '_'))
+    archs = sorted({k.split('_', 1)[1] for g in games[:3] for k in agg if k.startswith(g + '_')})
     out = {}
     for a in archs:
         vals = [agg.get(f'{g}_{a}') for g in games[:3]]
