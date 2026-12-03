@@ -1,14 +1,14 @@
 """Fold the port-grid response audit (01/11/2026) into its committed artifacts.
 
-jax_port/audit_port_response.sh re-trains the port's `main` suite -- 16 configs x
+jax_port/scripts/audit_port_response.sh re-trains the port's `main` suite -- 16 configs x
 bossfight/starpilot/dodgeball x seeds 42-46, 100k steps, the grid's own recipe (64 envs x
 128 steps, minibatch 1024) and --eval-full protocol -- with the cross-game response measure
 (jax_port/response.py, the port of README 3.6.2's instrument) attached to every cell.
 
 Two artifacts, so the fold is checkable without the raw run directory (which lives in the
 WSL filesystem and is not committed):
-  jax_port/port_response_cells.json  one row per cell, extracted from the raw JSONs (--raw)
-  jax_port/port_response_grid.json   the fold: per (game, cfg) returns and TVs, the
+  jax_port/artifacts/port_response_cells.json  one row per cell, extracted from the raw JSONs (--raw)
+  jax_port/artifacts/port_response_grid.json   the fold: per (game, cfg) returns and TVs, the
                                      responsiveness accounting per config, and the
                                      comparison with the archived grid (cells_summary.json)
 
@@ -23,9 +23,9 @@ import json
 import os
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CELLS = os.path.join(BASE, "jax_port", "port_response_cells.json")
-OUT = os.path.join(BASE, "jax_port", "port_response_grid.json")
-ARCHIVED = os.path.join(BASE, "jax_port", "cells_summary.json")
+CELLS = os.path.join(BASE, "jax_port", "artifacts", "port_response_cells.json")
+OUT = os.path.join(BASE, "jax_port", "artifacts", "port_response_grid.json")
+ARCHIVED = os.path.join(BASE, "jax_port", "artifacts", "cells_summary.json")
 GAMES = ("bossfight", "starpilot", "dodgeball")
 SEEDS = (42, 43, 44, 45, 46)
 RESPONSIVE_TV = 0.1
@@ -81,7 +81,7 @@ def fold(rows):
             "question": "does the port's grid -- trained at 64 envs x 128 steps, a recipe far above "
                         "the SB3 coverage cliff of README 3.6.5 -- read its observation, and does "
                         "its response separate the front ends the way the SB3 scorecard (0.1) does",
-            "recipe": "jax_port/audit_port_response.sh: run_grade --suite main --eval-full --response, "
+            "recipe": "jax_port/scripts/audit_port_response.sh: run_grade --suite main --eval-full --response, "
                       "64 envs x 128 steps, minibatch 1024, 100k steps (106496 logged), seeds 42-46",
             "response_measure": "jax_port/response.py (max pairwise TV over the initial frames of "
                                 "maze/heist/bossfight/starpilot/dodgeball; responsive at TV >= 0.1)",
@@ -109,7 +109,7 @@ def main():
     if args.raw:
         rows = extract(args.raw)
         with open(CELLS, "w", encoding="utf-8") as f:
-            json.dump({"_provenance": {"extracted_from": "jax_port/audit_port_response.sh run directory"},
+            json.dump({"_provenance": {"extracted_from": "jax_port/scripts/audit_port_response.sh run directory"},
                        "cells": rows}, f, indent=1)
     with open(CELLS, encoding="utf-8") as f:
         rows = json.load(f)["cells"]

@@ -2,7 +2,7 @@
 # Is the single-level `exploration` mode solvable at a larger budget? PPO, 5M steps, one process per game
 # (sections 15.8). Run inside WSL. Output: jax_port/results_grade/exploration_mode_long/exploration_mode/
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE" XLA_PYTHON_CLIENT_PREALLOCATE=false
 RG="$BASE/jax_port/results_grade"

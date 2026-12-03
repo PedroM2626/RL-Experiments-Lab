@@ -72,7 +72,7 @@ def main():
              for g, by_mode in out.items() if g != "bossfight"}
     for g, by_mode in quota.items():
         print("equal quota", g, {m: round(float(np.mean(list(v.values()))), 3) for m, v in by_mode.items()}, flush=True)
-    with open("jax_port/memory_random_check.json", "w") as f:
+    with open("jax_port/artifacts/memory_random_check.json", "w") as f:
         json.dump({"num_envs": NUM_ENVS, "eval_eps": EVAL_EPS, "result": out, "result_16envs_20eps": short,
                    "result_equal_quota_40_per_env": quota}, f, indent=1)
 

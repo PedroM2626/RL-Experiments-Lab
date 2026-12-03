@@ -7,13 +7,13 @@ t-interval over seeds of (arm - random). An arm is `above` / `below` when that 9
 `at` otherwise; a single-seed row gets no interval (`one_seed`). Intervals are not corrected for
 multiplicity, which favours the arms: where nothing is `above`, a correction cannot change that.
 
-Floors  : jax_port/random_floor_port.json   (jax_port/random_floor_port.py, port protocols)
+Floors  : jax_port/artifacts/random_floor_port.json   (jax_port/random_floor_port.py, port protocols)
           results/random_floor_sb3.json     (random_floor_sb3.py, SB3 protocol)
 Cells   : committed records only, except the follow-up cells of sections 15.4.1-15.4.3 (including the
           HRL re-runs after the 03/12/2026 fixes), whose raw directories are ignored by git and are
-          therefore extracted once into jax_port/followup_cells.json (`--extract-followup`).
+          therefore extracted once into jax_port/artifacts/followup_cells.json (`--extract-followup`).
 Output  : results/random_floor_audit.json   (`--check` verifies it is current)
-The temporal and `memory` grids are audited in jax_port/memory_exploration_grid.json (sections 15.4.6-15.7).
+The temporal and `memory` grids are audited in jax_port/artifacts/memory_exploration_grid.json (sections 15.4.6-15.7).
 """
 import argparse
 import glob
@@ -26,7 +26,7 @@ from jax_port.summarize_memory_exploration import interval
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(BASE, "results", "random_floor_audit.json")
-FOLLOWUP = os.path.join(BASE, "jax_port", "followup_cells.json")
+FOLLOWUP = os.path.join(BASE, "jax_port", "artifacts", "followup_cells.json")
 SEEDS = ("42", "43", "44", "45", "46")
 SUITE_GAMES = ("bossfight", "starpilot", "dodgeball")
 
@@ -48,7 +48,7 @@ class Floor:
           ('ar', 'game|kK')"""
 
     def __init__(self, quota=False):
-        self.port = _load("jax_port", "random_floor_port.json")
+        self.port = _load("jax_port", "artifacts", "random_floor_port.json")
         self.sb3 = _load("results", "random_floor_sb3.json")
         self.quota = quota                 # sensitivity: replace the gym3 100-episode floor
 
@@ -71,7 +71,7 @@ def row(source, game, arm, seed, value, floor_key):
 # ---------------------------------------------------------------- port grids
 def port_rows():
     out = []
-    cells = _load("jax_port", "cells_summary.json")
+    cells = _load("jax_port", "artifacts", "cells_summary.json")
     for suite in ("main", "budget", "hard", "algo", "aux", "gnn", "spr", "exploration", "pilot", "hrl"):
         for c in cells[suite]:
             game, arm = c["game"], c["cfg"]
@@ -85,7 +85,7 @@ def port_rows():
             else:
                 key = ("gym3", f"{game}|{'hard' if suite == 'hard' else 'easy'}", 100)
             out.append(row(f"port_{suite}", game, arm, c["seed"], c["eval_unseen"], key))
-    for c in _load("jax_port", "port_response_cells.json")["cells"]:
+    for c in _load("jax_port", "artifacts", "port_response_cells.json")["cells"]:
         out.append(row("port_main_response", c["game"], c["cfg"], c["seed"], c["eval_unseen"],
                        ("gym3", f"{c['game']}|easy", c["eval_eps"])))
     for fname, source in (("action_repeat_results", "port_action_repeat"),
@@ -94,7 +94,7 @@ def port_rows():
             for r in v["runs"]:
                 out.append(row(source, r["game"], f"k{r['k']}", r["seed"], r["stoch_unseen"],
                                ("ar", f"{r['game']}|k{r['k']}")))
-    follow = _load("jax_port", "followup_cells.json")["cells"]
+    follow = _load("jax_port", "artifacts", "followup_cells.json")["cells"]
     for c in follow:
         if c["source"].startswith("port_hrl"):
             key = ("hrl", f"{c['game']}|{c['cfg']}")
@@ -113,7 +113,7 @@ def port_rows():
         out.append(row("port_dreamer_symlog", "coinrun", "dreamer_symlog", s[1:], v["eval"]["mean"],
                        ("gym3", "coinrun|easy", v["eval"]["eps"])))
     for game in ("coinrun", "starpilot"):
-        c = _load("jax_port", f"pa2_{game}_100k.json")
+        c = _load("jax_port", "artifacts", f"pa2_{game}_100k.json")
         out.append(row("port_pa2", game, "classic", c["seed"], c["eval_unseen"]["mean"],
                        ("gym3", f"{game}|easy", c["eval_unseen"]["eps"])))
     return out
@@ -122,9 +122,9 @@ def port_rows():
 def _hrl_cells(source=None):
     """(game, arm, seed) -> return: the published 100k grid, or one follow-up source."""
     if source is None:
-        cells = _load("jax_port", "cells_summary.json")["hrl"]
+        cells = _load("jax_port", "artifacts", "cells_summary.json")["hrl"]
     else:
-        cells = [c for c in _load("jax_port", "followup_cells.json")["cells"] if c["source"] == source]
+        cells = [c for c in _load("jax_port", "artifacts", "followup_cells.json")["cells"] if c["source"] == source]
     return {(c["game"], c["cfg"], str(c["seed"])): c["eval_unseen"] for c in cells}
 
 
@@ -159,8 +159,8 @@ def beta0_rows():
     """The beta=0 control cells (10 episodes); only their group means are committed, so they are
     compared as means over seeds 42-46 against the 10-episode floor (no interval)."""
     out = {}
-    floor = _load("jax_port", "random_floor_port.json")["gym3"]
-    for k, g in _load("jax_port", "exploration_control_summary.json")["groups"].items():
+    floor = _load("jax_port", "artifacts", "random_floor_port.json")["gym3"]
+    for k, g in _load("jax_port", "artifacts", "exploration_control_summary.json")["groups"].items():
         rnd = floor[f"{g['game']}|easy"]["10"]
         out[k] = {"beta0_mean": g["arm_beta_0"]["mean"], "random_mean": round(_mean([rnd[s] for s in SEEDS]), 3)}
     return out
@@ -290,7 +290,7 @@ def reproduces_section_181():
 
 
 def floor_table():
-    port, sb3 = _load("jax_port", "random_floor_port.json"), _load("results", "random_floor_sb3.json")
+    port, sb3 = _load("jax_port", "artifacts", "random_floor_port.json"), _load("results", "random_floor_sb3.json")
     out = {"sb3_100eps": {k: round(_mean([_mean(v[s]) for s in SEEDS]), 3)
                           for k, v in sb3.items() if not k.startswith("_")},
            "sb3_10eps": {k: round(_mean([_mean(v[s][:10]) for s in SEEDS]), 3)

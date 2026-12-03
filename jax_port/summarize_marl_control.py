@@ -3,7 +3,7 @@
 Inputs : jax_port/results_grade/marl_control/*.json   (positive_control.py cells)
          jax_port/results_grade/marl_fixed/marl/*.json (SMAX re-run, fixed adapter)
          jax_port/results_grade/marl/*.json, marl_remeasure*/ (the published cells)
-Output : jax_port/marl_control_grid.json   (`--check` verifies it is current)
+Output : jax_port/artifacts/marl_control_grid.json   (`--check` verifies it is current)
 
 SMAX return bounds (README 15.6). Per episode the team reward is the enemy damage
 fraction (sum of health lost / max health / enemy team size, so <= 1 over an episode)
@@ -31,7 +31,7 @@ QMIX_DIAG = os.path.join(BASE, "results_grade", "qmix_diag")
 QMIX_PROBE = os.path.join(BASE, "results_grade", "qmix_probe")
 MAPOCA_DIAG = os.path.join(BASE, "results_grade", "mapoca_diag")
 REF = os.path.join(BASE, "results_grade", "marl_control_ref", "scripted_mpe.json")
-OUT = os.path.join(BASE, "marl_control_grid.json")
+OUT = os.path.join(BASE, "artifacts", "marl_control_grid.json")
 
 
 def win_bounds(mean_return):

@@ -501,7 +501,7 @@ def build_parser():
     ap.add_argument("--response-games", nargs="*",
                     default=["maze", "heist", "bossfight", "starpilot", "dodgeball"])
     ap.add_argument("--probe-seed", type=int, default=1042)
-    ap.add_argument("--out", default="jax_port/pa2_train.json")
+    ap.add_argument("--out", default="jax_port/artifacts/pa2_train.json")
     return ap
 
 

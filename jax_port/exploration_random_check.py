@@ -38,7 +38,7 @@ def main():
     steps = int(sys.argv[1]) if len(sys.argv) > 1 else 4000
     out = {g: {m: episodes(g, m, steps) for m in ("exploration", "easy")} for g in GAMES}
     print(json.dumps(out, indent=1))
-    with open("jax_port/exploration_random_check.json", "w") as f:
+    with open("jax_port/artifacts/exploration_random_check.json", "w") as f:
         json.dump({"steps_per_env": steps, "envs": 32, "result": out}, f, indent=1)
 
 

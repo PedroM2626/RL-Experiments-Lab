@@ -23,7 +23,7 @@
 # qmix-recurrent 10M is in the grid) sets RUN_FLAT=0 so the re-measurement costs the three
 # 10M cells it actually replaces and does not invent six unpublished 1M cells next to it.
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE"
 MAPS="${MAPS:-3m}"
@@ -33,7 +33,7 @@ TIMESTEPS_REC="${TIMESTEPS_REC:-10000000}"
 RUN_FLAT="${RUN_FLAT:-1}"
 RUN_REC="${RUN_REC:-1}"
 OUT="${OUT:-$BASE/jax_port/results_grade/marl_remeasure}"
-SUMMARY="${SUMMARY:-$BASE/jax_port/marl_remeasure_summary.json}"
+SUMMARY="${SUMMARY:-$BASE/jax_port/artifacts/marl_remeasure_summary.json}"
 LOG="$OUT/marl_remeasure.log"
 mkdir -p "$OUT"
 

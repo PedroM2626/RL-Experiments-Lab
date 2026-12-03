@@ -2,7 +2,7 @@
 # Waits for MARL 10M to finish and runs the temporal suite (memory bake-off).
 # Override REPO (checkout root) and PY (venv python) as needed.
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE"
 LOG="$BASE/jax_port/marl_10m.log"

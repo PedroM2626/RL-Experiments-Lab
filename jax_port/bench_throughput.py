@@ -7,7 +7,7 @@ on device cuda:0). Legacy baseline from SB3 study: ~300 FPS (Section 1.4).
 Usage (inside the WSL venv):
     PYTHONPATH="$REPO" "$PY" -m jax_port.bench_throughput \
         --game coinrun --num-envs 1 4 16 --steps 3000 --seed 42
-Output: stdout table + JSON in jax_port/pa1_throughput.json.
+Output: stdout table + JSON in jax_port/artifacts/pa1_throughput.json.
 """
 
 import argparse
@@ -60,7 +60,7 @@ def main():
     ap.add_argument("--num-envs", nargs="+", type=int, default=[1, 4, 16])
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--out", default="jax_port/pa1_throughput.json")
+    ap.add_argument("--out", default="jax_port/artifacts/pa1_throughput.json")
     args = ap.parse_args()
 
     print(f"jax={jax.__version__} devices={jax.devices()}")

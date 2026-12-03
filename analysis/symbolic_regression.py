@@ -1,6 +1,6 @@
 """Symbolic regression as system identification on the benchmark's own measurements.
 
-Every row analysed here comes from `jax_port/cells_summary.json`, the committed record of the
+Every row analysed here comes from `jax_port/artifacts/cells_summary.json`, the committed record of the
 cells the JAX port grid executed. Nothing in this script is simulated or generated for the
 analysis; the inputs are the returns the benchmark already measured.
 
@@ -46,7 +46,7 @@ from gplearn.functions import make_function
 from gplearn.genetic import SymbolicRegressor
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CELLS = os.path.join(BASE, "jax_port", "cells_summary.json")
+CELLS = os.path.join(BASE, "jax_port", "artifacts", "cells_summary.json")
 RESULTS = os.path.join(BASE, "results")
 
 MEMORY_CFGS = {"cnn1d", "gru", "lstm", "mamba", "s4", "s5", "tcn", "transformer",

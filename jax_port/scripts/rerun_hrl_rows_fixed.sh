@@ -3,7 +3,7 @@
 # 15.4.2): `flat` holds one frame per decision, and no update includes an unwritten buffer row.
 # Separate output directories: nothing published is overwritten. Run in WSL from the repo root; ~1 h.
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 PY="${PY:-/root/procgen-jax/bin/python}"
 G="jax_port/results_grade"
 F="jax_port/results_followup"

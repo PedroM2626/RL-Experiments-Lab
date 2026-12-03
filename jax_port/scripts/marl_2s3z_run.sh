@@ -2,7 +2,7 @@
 # MARL positive control: QMIX-rec 10M on 2s3z (JaxMARL paper solves).
 # Override REPO (checkout root), PY (venv python) or SEEDS as needed.
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE"
 SEEDS="${SEEDS:-42 43 44}"

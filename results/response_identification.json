@@ -4,7 +4,7 @@
     "question": "section 21's P1/P2/P3 with the cross-game response measure as the observable",
     "grids": {
       "sb3_16x256": "results/suite_validity_nenv16_grid.json",
-      "port_64x128": "jax_port/port_response_grid.json"
+      "port_64x128": "jax_port/artifacts/port_response_grid.json"
     },
     "aliases_merged": {
       "sb3_16x256": {

@@ -1,6 +1,6 @@
 {
  "_provenance": {
-  "extracted_from": "jax_port/audit_port_response.sh run directory"
+  "extracted_from": "jax_port/scripts/audit_port_response.sh run directory"
  },
  "cells": [
   {

@@ -4,7 +4,7 @@
 # MLPs, JAX-on-CPU is faster than a shared GPU here, and it leaves the GPU to the Procgen grids.
 # Run inside WSL. Output: jax_port/results_grade/marl_fixed/marl/*.json
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE" JAX_PLATFORMS=cpu
 RG="$BASE/jax_port/results_grade"

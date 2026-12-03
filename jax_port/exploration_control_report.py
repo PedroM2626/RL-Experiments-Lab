@@ -129,7 +129,7 @@ def build(control_dir, summary_path):
         "_provenance": {
             "produced_by": "jax_port/exploration_control_report.py",
             "control_cells_dir": os.path.relpath(control_dir, BASE).replace(os.sep, "/"),
-            "published_reference": "jax_port/cells_summary.json (suite 'exploration')",
+            "published_reference": "jax_port/artifacts/cells_summary.json (suite 'exploration')",
             "control_definition": "same network, same online update, beta=0 so the bonus is "
                                   "computed but never added to the reward",
             "every_control_cell_injected_nothing": bool(stats) and all(
@@ -147,9 +147,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--control-dir", default=os.path.join(BASE, "jax_port", "results_grade",
                                                           "exploration_control", "exploration"))
-    ap.add_argument("--published", default=os.path.join(BASE, "jax_port", "cells_summary.json"))
+    ap.add_argument("--published", default=os.path.join(BASE, "jax_port", "artifacts", "cells_summary.json"))
     ap.add_argument("--out", default=os.path.join(BASE, "jax_port",
-                                                  "exploration_control_summary.json"))
+                                                  "artifacts", "exploration_control_summary.json"))
     args = ap.parse_args()
 
     if not glob.glob(os.path.join(args.control_dir, "*.json")):

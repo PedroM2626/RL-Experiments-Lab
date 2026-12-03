@@ -3,7 +3,7 @@
 # environments where it is known to learn. Run from inside WSL; override REPO / PY.
 # Seeds run in parallel (one process each); XLA must not pre-allocate the whole GPU.
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE"
 export XLA_PYTHON_CLIENT_PREALLOCATE=false

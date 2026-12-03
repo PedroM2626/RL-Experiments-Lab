@@ -2,7 +2,7 @@
 # Run `run_grade --suite memory_easy` until it completes, restarting it when it stops writing cells
 # (it hung twice, silently, inside the unseen-level evaluation of a step-recurrent arm; run_grade is
 # resume-safe, so a restart loses only the cell in flight). Run inside WSL.
-BASE="$(cd "$(dirname "$0")/.." && pwd)"
+BASE="$(cd "$(dirname "$0")/../.." && pwd)"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE" XLA_PYTHON_CLIENT_PREALLOCATE=false
 D="$BASE/jax_port/results_grade/memory_easy"

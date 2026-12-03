@@ -4,7 +4,7 @@ README sections 15.4 and 15.4.5 report 0.0 win-rate for every Q-learning arm and
 recurrent QMIX failure as a property of symmetric combat. That explanation was written while
 the mixer target dropped the external reward, the replay buffer interleaved parallel
 environments, and the bootstrap ignored terminations — all fixed on 21/09/2026. This script
-compares the re-measured cells (produced by jax_port/marl_ql_remeasure.sh: flat 1M VDN/QMIX
+compares the re-measured cells (produced by jax_port/scripts/marl_ql_remeasure.sh: flat 1M VDN/QMIX
 and recurrent 10M QMIX) with the frozen published values so the two can be reported side by
 side instead of one silently replacing the other.
 
@@ -123,15 +123,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cells_dir", default=os.path.join(BASE, "jax_port", "results_grade",
                                                             "marl_remeasure"))
-    parser.add_argument("--published", default=os.path.join(BASE, "jax_port", "cells_summary.json"))
+    parser.add_argument("--published", default=os.path.join(BASE, "jax_port", "artifacts", "cells_summary.json"))
     parser.add_argument("--budget", type=int, default=None,
                         help="fallback per-cell step budget when the file name does not carry one")
-    parser.add_argument("--out", default=os.path.join(BASE, "jax_port", "marl_remeasure_summary.json"))
+    parser.add_argument("--out", default=os.path.join(BASE, "jax_port", "artifacts", "marl_remeasure_summary.json"))
     args = parser.parse_args()
 
     rep = report(args.cells_dir, args.published, args.budget)
     if not rep["cells"]:
-        print(f"no re-measured cells under {args.cells_dir} — run jax_port/marl_ql_remeasure.sh "
+        print(f"no re-measured cells under {args.cells_dir} — run jax_port/scripts/marl_ql_remeasure.sh "
               f"inside WSL first")
         raise SystemExit(1)
     with open(args.out, "w", encoding="utf-8") as f:

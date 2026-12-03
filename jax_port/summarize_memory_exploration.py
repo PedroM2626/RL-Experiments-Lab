@@ -1,11 +1,11 @@
 """Fold the Procgen `memory` and `exploration` grids (README 15.7 / 15.8), and put them and the
-temporal grids of sections 15.4.6-15.4.9 against the uniform-random floor (jax_port/memory_random_check.json).
+temporal grids of sections 15.4.6-15.4.9 against the uniform-random floor (jax_port/artifacts/memory_random_check.json).
 
 Inputs : jax_port/results_grade/memory/*.json          suite `memory`        (distribution memory)
          jax_port/results_grade/memory_easy/*.json     suite `memory_easy`   (matched control, easy)
          jax_port/results_grade/exploration_mode/*.json                      (one fixed hard level)
          jax_port/results_grade/exploration_mode_control/exploration_mode/*.json              (beta=0 control, optional)
-Output : jax_port/memory_exploration_grid.json   (`--check` verifies it is current)
+Output : jax_port/artifacts/memory_exploration_grid.json   (`--check` verifies it is current)
 
 Contrasts are PAIRED BY SEED (the same seed index trains every arm): per seed the arm's
 evaluation minus the baseline's, then mean and a t-interval over seeds (t_{n-1}, n small).
@@ -22,8 +22,8 @@ import sys
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 RG = os.path.join(BASE, "results_grade")
-OUT = os.path.join(BASE, "memory_exploration_grid.json")
-FLOOR = os.path.join(BASE, "memory_random_check.json")     # uniform-random policy, the grid's protocol
+OUT = os.path.join(BASE, "artifacts", "memory_exploration_grid.json")
+FLOOR = os.path.join(BASE, "artifacts", "memory_random_check.json")     # uniform-random policy, the grid's protocol
 T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}
 BASELINE = {"memory": "classic", "exploration": "ppo"}
 
@@ -151,7 +151,7 @@ def single_frame_floor():
     out = {"caveflyer": {"random": round(sum(rnd.values()) / len(rnd), 3), "arms": {
         c: {"eval_mean": v["mean"], "vs_random": interval([v["per_seed"][s] - rnd[s] for s in sorted(rnd)])}
         for c, v in cave.items()}}}
-    star = _load(os.path.join(BASE, "results_stack1_bench_100k.json"))       # seed 42 only
+    star = _load(os.path.join(BASE, "artifacts", "results_stack1_bench_100k.json"))       # seed 42 only
     out["starpilot"] = {"random": floor["starpilot"]["42"], "arms": {
         r["model"]: {"eval_mean": r["eval_unseen_mean"], "ci95": r["eval_unseen_ci95"],
                      "random_inside_ci95": bool(r["eval_unseen_ci95"][0] <= floor["starpilot"]["42"]

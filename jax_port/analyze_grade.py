@@ -2,7 +2,7 @@
 
 Reads <jax_port>/results_grade/<suite>/*.json (eval_unseen 100 eps), groups by
 (cfg, game) across seeds, applies stats.rank_cells and compares with published
-orderings. Output: jax_port/analysis_full.json + tables, plus an optional
+orderings. Output: jax_port/artifacts/analysis_full.json + tables, plus an optional
 cells_summary.json holding the per-cell values that the rankings were built from.
 
 Usage: python jax_port/analyze_grade.py [--results_root DIR] [--out FILE]
@@ -23,8 +23,8 @@ from jax_port.stats import rank_cells
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 GRADE_DEFAULT = os.path.join(BASE, "results_grade")
-OUT_DEFAULT = os.path.join(BASE, "analysis_full.json")
-SUMMARY_DEFAULT = os.path.join(BASE, "cells_summary.json")
+OUT_DEFAULT = os.path.join(BASE, "artifacts", "analysis_full.json")
+SUMMARY_DEFAULT = os.path.join(BASE, "artifacts", "cells_summary.json")
 
 RANKING_SUITES = ("main", "exploration", "algo", "hrl", "hard", "pilot", "spr",
                   "gnn", "aux", "temporal", "temporal_hard", "dreamer")

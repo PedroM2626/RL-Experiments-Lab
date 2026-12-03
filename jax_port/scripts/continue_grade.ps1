@@ -1,7 +1,7 @@
 # Grid watcher: when the current run_grade.py finishes, launches catch-up
 # (suites spr+aux+gnn: retry of failed SPR + new CURL/CPC/ACL + rest
 # of GNN), with resume — nothing is overwritten. Usage:
-#   powershell -ExecutionPolicy Bypass -File jax_port/continue_grade.ps1
+#   powershell -ExecutionPolicy Bypass -File jax_port/scripts/continue_grade.ps1
 # Runs detached; track via <repo>/jax_port/results_grade/watcher.log
 #
 # Defaults derive from this script's location. Override with:
@@ -9,7 +9,7 @@
 #   PROCGEN_JAX_VENV   WSL-side path of the JAX venv (default: /root/procgen-jax)
 $ErrorActionPreference = "Stop"
 
-$repo = if ($env:REPO) { $env:REPO } else { Split-Path -Parent $PSScriptRoot }
+$repo = if ($env:REPO) { $env:REPO } else { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
 $venv = if ($env:PROCGEN_JAX_VENV) { $env:PROCGEN_JAX_VENV } else { "/root/procgen-jax" }
 # run_grade.py executes inside WSL, so it needs the DrvFS form of the checkout path
 $repoWsl = (& wsl wslpath -u ($repo -replace '\\', '/')).Trim()

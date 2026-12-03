@@ -316,7 +316,7 @@ def main():
     parser.add_argument("--models", nargs="+", default=["classic", "recurrent_lstm", "regularized_recurrent_lstm", "recurrent_s5"])
     parser.add_argument("--output", type=str,
                         default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                             "results_stack1_bench.json"))
+                                             "artifacts", "results_stack1_bench.json"))
     args = parser.parse_args()
 
     models = args.models

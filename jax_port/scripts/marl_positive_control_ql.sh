@@ -3,7 +3,7 @@
 # Run from inside WSL; override REPO / PY. Processes run in parallel; XLA must not
 # pre-allocate the GPU.
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE"
 export XLA_PYTHON_CLIENT_PREALLOCATE=false

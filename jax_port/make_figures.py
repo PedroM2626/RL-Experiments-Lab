@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 
 GRADE = "jax_port/results_grade"
 FIG = "jax_port/figures"
-A = json.load(open("jax_port/analysis_full.json"))
+A = json.load(open("jax_port/artifacts/analysis_full.json"))
 
 
 def errbar(ax, labels, means, los, his, title, ylabel):
@@ -48,9 +48,9 @@ def fig_global():
 
 
 def fig_speedup():
-    a = json.load(open("jax_port/paired_sb3_n1.json"))["sps"]
-    b = json.load(open("jax_port/paired_sb3_n64.json"))["sps"]
-    c = json.load(open("jax_port/pa2_coinrun_100k_rerun.json"))["sps"]
+    a = json.load(open("jax_port/artifacts/paired_sb3_n1.json"))["sps"]
+    b = json.load(open("jax_port/artifacts/paired_sb3_n64.json"))["sps"]
+    c = json.load(open("jax_port/artifacts/pa2_coinrun_100k_rerun.json"))["sps"]
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.bar(["SB3 n=1\n(study)", "SB3 n=64", "JAX n=64"], [a, b, c])
     for i, v in enumerate((a, b, c)):

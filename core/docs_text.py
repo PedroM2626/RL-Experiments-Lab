@@ -11,6 +11,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOC_FILES = [
     "README.md",
+    "docs/conclusions-history.md",
     "docs/results-archive.md",
     "docs/diagnostic-arc.md",
     "docs/figures.md",

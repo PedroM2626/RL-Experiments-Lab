@@ -2,7 +2,7 @@
   "_provenance": {
     "produced_by": "jax_port/exploration_control_report.py",
     "control_cells_dir": "jax_port/results_grade/exploration_control/exploration",
-    "published_reference": "jax_port/cells_summary.json (suite 'exploration')",
+    "published_reference": "jax_port/artifacts/cells_summary.json (suite 'exploration')",
     "control_definition": "same network, same online update, beta=0 so the bonus is computed but never added to the reward",
     "every_control_cell_injected_nothing": true,
     "bonus_mean_by_kind": {

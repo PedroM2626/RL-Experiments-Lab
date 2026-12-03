@@ -19,7 +19,7 @@ sys.path.insert(0, ROOT)
 from jax_port.procgen_kwargs import check_game, level_kwargs  # noqa: E402
 from jax_port.summarize_memory_exploration import interval, paired  # noqa: E402
 
-GRID = os.path.join(ROOT, "jax_port", "memory_exploration_grid.json")
+GRID = os.path.join(ROOT, "jax_port", "artifacts", "memory_exploration_grid.json")
 DOC = os.path.join(ROOT, "docs", "jax-port.md")
 
 
@@ -111,13 +111,13 @@ def test_the_random_floor_decides_which_games_can_answer(grid):
     assert arms["miner"] == {"classic", "gru_stack4", "recurrent_lstm"}
     easy = _above(grid["memory_more"], "easy")
     assert easy["miner"] == set()       # the control of the miner interaction is at the floor
-    with open(os.path.join(ROOT, "jax_port", "memory_random_check.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "jax_port", "artifacts", "memory_random_check.json"), encoding="utf-8") as f:
         rc = json.load(f)
     assert (rc["num_envs"], rc["eval_eps"]) == (8, 100)       # the protocol of the grid cells
 
 
 def test_the_floor_does_not_hinge_on_which_episodes_finish_first(grid):
-    with open(os.path.join(ROOT, "jax_port", "memory_random_check.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "jax_port", "artifacts", "memory_random_check.json"), encoding="utf-8") as f:
         rc = json.load(f)
     quota = rc["result_equal_quota_40_per_env"]
     mean = lambda d: sum(d.values()) / len(d)  # noqa: E731
@@ -252,7 +252,7 @@ def test_exploration_followups_are_zero_and_the_random_check_explains_why(grid):
     assert long_["cells"]["exploration_mode"] == 6 and probe["cells"]["exploration_mode"] == 4
     assert all(v["eval_mean"] == 0.0 for v in list(long_["table"].values()) + list(probe["table"].values()))
     assert {k.split("|")[0] for k in probe["table"]} == {"coinrun", "leaper", "ninja", "climber"}
-    with open(os.path.join(ROOT, "jax_port", "exploration_random_check.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "jax_port", "artifacts", "exploration_random_check.json"), encoding="utf-8") as f:
         rc = json.load(f)["result"]
     assert sum(v["exploration"]["episodes"] for v in rc.values()) == 8685
     assert all(v["exploration"]["frac_positive"] == 0.0 for v in rc.values())

@@ -6,7 +6,7 @@
 
 Sections 3 and 15 report **what was measured**. This section asks the inverse question: is there a short closed-form law over the protocol variables that reproduces those measurements, and can it be used backwards — to recover the hidden configuration from an observed return, or to infer the budget a target return implies?
 
-That is a system-identification problem in the standard sense: the data are outputs $R_{i,j}$ of an unknown generator $f(\text{protocol}) + \varepsilon$ observed at configurations $i$ and seeds $j$, and the object of interest is $f$ itself rather than a prediction. The engine is **gplearn 0.4.2** genetic symbolic regression; the inputs are the **825 executed cells** already committed in `jax_port/cells_summary.json`. Nothing in this section is simulated — every row is a measurement the grid produced (§15.4).
+That is a system-identification problem in the standard sense: the data are outputs $R_{i,j}$ of an unknown generator $f(\text{protocol}) + \varepsilon$ observed at configurations $i$ and seeds $j$, and the object of interest is $f$ itself rather than a prediction. The engine is **gplearn 0.4.2** genetic symbolic regression; the inputs are the **825 executed cells** already committed in `jax_port/artifacts/cells_summary.json`. Nothing in this section is simulated — every row is a measurement the grid produced (§15.4).
 
 ### 21.1. Data, Support and Leakage Controls
 
@@ -210,5 +210,5 @@ Program-identical aliases count as one class: SB3 `recon` = `ae` and `c_aug_nois
 |---|---|
 | `analysis/response_identification.py` | producer: P2 on both grids, the §21.5 defect re-run, P1/P3 slopes, linear and symbolic fits; `--check` re-derives and compares |
 | `results/response_identification.json` | every number in this subsection, with `_provenance` (grids, alias merges, search settings) |
-| `jax_port/port_response_grid.json` | the port grid's per-cell returns and responses (§15.5) |
+| `jax_port/artifacts/port_response_grid.json` | the port grid's per-cell returns and responses (§15.5) |
 | `tests/test_response_identification.py` | gates the artifact's freshness and the numbers quoted here |

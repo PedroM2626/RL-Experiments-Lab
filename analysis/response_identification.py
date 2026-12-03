@@ -8,8 +8,8 @@ script asks the same three questions with the response as the observable, on the
 that carry it:
 
   sb3   results/suite_validity_nenv16_grid.json  -- 16 arms x 3 games x 5 seeds, 16x256 recipe
-  port  jax_port/port_response_grid.json         -- the port's 16 configs, re-trained with the
-                                                    response attached (jax_port/audit_port_response.sh)
+  port  jax_port/artifacts/port_response_grid.json         -- the port's 16 configs, re-trained with the
+                                                    response attached (jax_port/scripts/audit_port_response.sh)
 
 P2 (identification). Within one (grid, game) stratum the protocol is identical for every
 architecture. Each architecture's reference profile averages k seeds; a query averages j
@@ -85,7 +85,7 @@ def sb3_strata():
     return out
 
 
-def port_strata(path=os.path.join(BASE, "jax_port", "port_response_grid.json")):
+def port_strata(path=os.path.join(BASE, "jax_port", "artifacts", "port_response_grid.json")):
     g = _load(path)["games"]
     out = {}
     for game in GAMES:
@@ -163,7 +163,7 @@ def p2(strata_by_grid):
 def p2_published_defect():
     """The published p2_hidden_family (overwrite by family) against the corrected pooling, on
     the archived port returns of the same four strata section 21.5 reported."""
-    allc = _load(os.path.join(BASE, "jax_port", "cells_summary.json"))
+    allc = _load(os.path.join(BASE, "jax_port", "artifacts", "cells_summary.json"))
     out, pooled = {}, {"published": {}, "corrected": {}}
     for suite in ("hard", "main"):
         cells = allc[suite]
@@ -301,7 +301,7 @@ def p1_symbolic(rows, args):
 
 def build(args):
     strata = {"sb3_16x256": sb3_strata()}
-    port_path = os.path.join(BASE, "jax_port", "port_response_grid.json")
+    port_path = os.path.join(BASE, "jax_port", "artifacts", "port_response_grid.json")
     if os.path.exists(port_path):
         strata["port_64x128"] = port_strata(port_path)
     rows = budget_cells()
@@ -310,7 +310,7 @@ def build(args):
             "produced_by": "response_identification.py",
             "question": "section 21's P1/P2/P3 with the cross-game response measure as the observable",
             "grids": {"sb3_16x256": "results/suite_validity_nenv16_grid.json",
-                      "port_64x128": "jax_port/port_response_grid.json"},
+                      "port_64x128": "jax_port/artifacts/port_response_grid.json"},
             "aliases_merged": {"sb3_16x256": SB3_ALIASES, "port_64x128": PORT_ALIASES},
             "search": {"pop": args.pop, "gens": args.gens, "parsimony": args.parsimony, "seed": args.seed},
         },

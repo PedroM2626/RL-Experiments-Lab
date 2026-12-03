@@ -2,7 +2,7 @@
 # QMIX divergence diagnosis (section 15.6): one switch per process on MPE simple_spread, CPU.
 # Run inside WSL from anywhere. Output: jax_port/results_grade/qmix_diag/<name>.json
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE" JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
 OUT="$BASE/jax_port/results_grade/qmix_diag"

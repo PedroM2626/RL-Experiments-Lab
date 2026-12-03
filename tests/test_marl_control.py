@@ -4,7 +4,7 @@ Section 15.4.5 reported a 0.0 SMAX win-rate for every algorithm; the cause was t
 adapter. These tests keep the correction honest in three ways: the return-derived bound that
 refutes the old numbers is computed by one function and checked against the data, the re-run
 cells never leave their bound, and every number section 15.6 prints is read back from
-jax_port/marl_control_grid.json instead of being trusted.
+jax_port/artifacts/marl_control_grid.json instead of being trusted.
 """
 
 import json
@@ -20,7 +20,7 @@ sys.path.insert(0, ROOT)
 
 from jax_port.summarize_marl_control import win_bounds  # noqa: E402
 
-GRID = os.path.join(ROOT, "jax_port", "marl_control_grid.json")
+GRID = os.path.join(ROOT, "jax_port", "artifacts", "marl_control_grid.json")
 DOC = os.path.join(ROOT, "docs", "jax-port.md")
 
 

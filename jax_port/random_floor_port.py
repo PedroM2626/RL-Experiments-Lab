@@ -23,7 +23,7 @@ from jax_port.bench_action_repeat import VariableRepeatGym3
 from jax_port.memory_random_check import equal_quota_random, evaluate_random
 from jax_port.train_hrl import DUR, SKILLS, MacroGym3, arm_dur
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "random_floor_port.json")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "artifacts", "random_floor_port.json")
 SEEDS = (42, 43, 44, 45, 46)
 MORE_SEEDS = (47, 48, 49, 50, 51)                   # the n=10 expansion of the top cluster (15.4.2)
 SUITE_GAMES = ("bossfight", "starpilot", "dodgeball")

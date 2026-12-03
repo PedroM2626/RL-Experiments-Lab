@@ -7,7 +7,7 @@
 # Each process restarts itself if it stops writing cells for STALL seconds (the cffi deadlock of the
 # README); run_grade resumes from the cells already on disk.
 set -u
-BASE="$(cd "$(dirname "$0")/.." && pwd)"
+BASE="$(cd "$(dirname "$0")/../.." && pwd)"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE" XLA_PYTHON_CLIENT_PREALLOCATE=false
 RG="$BASE/jax_port/results_grade"

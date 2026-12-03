@@ -4,7 +4,7 @@
 # they are not in the default place; the hyperparameters below are the ones that
 # produced the cells documented in README section 15.4.4.
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE"
 LR="${LR:-4e-3}"

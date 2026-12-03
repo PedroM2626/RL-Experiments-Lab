@@ -1,7 +1,7 @@
 {
   "_provenance": {
     "produced_by": "symbolic_regression.py",
-    "data_source": "jax_port/cells_summary.json",
+    "data_source": "jax_port/artifacts/cells_summary.json",
     "rows_used": 825,
     "budget_support": {
       "distinct_budgets": [

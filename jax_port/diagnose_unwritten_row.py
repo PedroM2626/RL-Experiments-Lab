@@ -18,7 +18,7 @@ import jax.numpy as jnp
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "jax_port", "unwritten_row_diagnosis.json")
+OUT = os.path.join(ROOT, "jax_port", "artifacts", "unwritten_row_diagnosis.json")
 OLD_REV = "3b6565f"                      # last commit whose sweep kept the row
 RUNS = tuple((game, seed) for game in ("jumper", "plunder") for seed in (42, 43, 44))
 K = 8

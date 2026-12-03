@@ -25,7 +25,7 @@ def docs():
 
 @pytest.fixture(scope="module")
 def port():
-    return _load("jax_port", "port_response_grid.json")
+    return _load("jax_port", "artifacts", "port_response_grid.json")
 
 
 @pytest.fixture(scope="module")
@@ -35,12 +35,12 @@ def ident():
 
 def test_port_fold_is_current(port):
     import summarize_port_response as spr
-    rows = _load("jax_port", "port_response_cells.json")["cells"]
+    rows = _load("jax_port", "artifacts", "port_response_cells.json")["cells"]
     assert spr.fold(rows) == port, "stale: rerun jax_port/summarize_port_response.py"
 
 
 def test_port_grid_is_complete_and_reads(port):
-    rows = _load("jax_port", "port_response_cells.json")["cells"]
+    rows = _load("jax_port", "artifacts", "port_response_cells.json")["cells"]
     assert len(rows) == 240 and port["_provenance"]["cells"] == 240
     assert {(r["cfg"], r["game"], r["seed"]) for r in rows} == {
         (c, g, s) for c in port["responsiveness"] for g in ("bossfight", "starpilot", "dodgeball")

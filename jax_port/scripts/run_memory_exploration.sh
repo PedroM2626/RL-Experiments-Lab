@@ -3,7 +3,7 @@
 # One process per suite (they write disjoint directories and disjoint master files);
 # the GPU must be otherwise idle: a CNN process next to the MARL jobs starved both.
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE" XLA_PYTHON_CLIENT_PREALLOCATE=false
 SEEDS="${SEEDS:-42 43 44 45 46}"

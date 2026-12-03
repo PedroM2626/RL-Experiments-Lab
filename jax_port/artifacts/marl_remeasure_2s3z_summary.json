@@ -2,7 +2,7 @@
   "_provenance": {
     "produced_by": "jax_port/marl_remeasure_report.py",
     "cells_dir": "jax_port/results_grade/marl_remeasure_2s3z",
-    "published_reference": "jax_port/cells_summary.json",
+    "published_reference": "jax_port/artifacts/cells_summary.json",
     "code_state": "after the 21/09/2026 fixes: MARLSequentialBuffer per-environment contiguity, terminal mask in the bootstrap, QMIX mixer target scaled by r + gamma*(1-d)*Q_tot",
     "hyperparameters": "train_ql defaults (lr 1e-4, 32 envs, tau=0.0 hard target copy every 500 steps) \u2014 identical to marl_10m_run.sh",
     "min_budget_ratio": 0.95,

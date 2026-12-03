@@ -112,8 +112,8 @@ def main():
     ap = build_parser()
     args = ap.parse_args()
     args.response = True  # the point of this entry point
-    if args.out == "jax_port/pa2_train.json":
-        args.out = (f"jax_port/response_{args.game}_{args.extractor}"
+    if args.out == "jax_port/artifacts/pa2_train.json":
+        args.out = (f"jax_port/artifacts/response_{args.game}_{args.extractor}"
                     f"_s{args.seed}.json")
     out, state = train(args, return_state=True)
     print("cross_game_response:",

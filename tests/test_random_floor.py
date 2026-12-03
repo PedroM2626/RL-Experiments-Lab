@@ -87,7 +87,7 @@ def test_hrl_retraction_table_matches_the_artifact(audit):
     assert arms_with(audit, "sb3_hrl", "plunder", "above") == {"skip4"}
     assert verdict(audit, "sb3_hrl", "plunder", "hrl_learned") == "at"
     assert "findings 1–3 above are withdrawn" in sec
-    assert "the published conclusion is retracted" in _text("README.md")
+    assert "The published conclusion is retracted" in _text("README.md")
 
 
 def test_value_versus_policy_note(audit):
@@ -229,7 +229,7 @@ def test_published_port_flat_ran_as_skip4_and_the_rerun_does_not(audit):
     """The first defect and its fix: the first rollout of a re-run `flat` cell is 64 x 128 frames."""
     src = _text("jax_port", "train_hrl.py")
     assert "FIXED 03/12/2026" in src and 'return 1 if arm == "flat" else DUR' in src
-    cells = [c for c in _load("jax_port", "followup_cells.json")["cells"] if c["source"].endswith("_clean")]
+    cells = [c for c in _load("jax_port", "artifacts", "followup_cells.json")["cells"] if c["source"].endswith("_clean")]
     assert len(cells) == 46
     for c in cells:
         assert c["first_rollout_frames"] == 64 * 128 * (1 if c["cfg"] == "flat" else 4), c
@@ -281,7 +281,7 @@ def test_k8_collapse_was_the_unwritten_row(audit):
                 for r in v["runs"] if r["stoch_unseen"] == r["det_unseen"]}
 
     assert len(same_both_ways(published)) == 4 and not same_both_ways(rerun)
-    diag = _load("jax_port", "unwritten_row_diagnosis.json")["runs"]
+    diag = _load("jax_port", "artifacts", "unwritten_row_diagnosis.json")["runs"]
     assert len(diag) == 6
     bad = [r for r in diag if r["nonfinite_params"]]
     assert len(bad) == 2 and f"in {len(bad)} of them" in sec

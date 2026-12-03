@@ -3,7 +3,7 @@
 # hyperparameters as marl_10m_run.sh; CPU, one process at a time (three in parallel together with the Procgen grids took the WSL VM down). Run inside WSL.
 # Output: jax_port/results_grade/marl_fixed/marl/ippo_rec__3m__seed<S>__10M.json
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE" JAX_PLATFORMS=cpu
 OUT="$BASE/jax_port/results_grade/marl_fixed/marl"

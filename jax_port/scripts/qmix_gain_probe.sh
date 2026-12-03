@@ -2,7 +2,7 @@
 # Offline QMIX update on frozen random-policy data (section 15.6), CPU. Run inside WSL.
 # Output: jax_port/results_grade/qmix_probe/<name>.json
 set -u
-BASE="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+BASE="${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PY="${PY:-/root/procgen-jax/bin/python}"
 export PYTHONPATH="$BASE" JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
 OUT="$BASE/jax_port/results_grade/qmix_probe"
