@@ -43,3 +43,12 @@ def test_the_cited_mean_delta_and_suite_ranking_come_from_the_file():
     names = [name.removeprefix("cnn_") for name, _ in top]
     cited = " > ".join(f"`{n} {v:.2f}`" for n, (_, v) in zip(names, top))
     assert f"**Global Suite Ranking @ 100 eps:** {cited}." in text
+
+
+@pytest.mark.parametrize("page", ["results-archive.md", "offline-rl-and-roadmap.md"])
+def test_the_cited_30_episode_ranking_comes_from_the_file(page):
+    analysis = json.loads(_read(os.path.join(ROOT, "results", "eval100_analysis.json")))
+    top = sorted(analysis["global30"].items(), key=lambda kv: -kv[1])[:5]
+    cited = [f"`{name.removeprefix('cnn_')} {value:.2f}`" for name, value in top]
+    # the fourth and fifth arms print the same two decimals
+    assert f"{' > '.join(cited[:4])} ≈ {cited[4]}" in _read(os.path.join(ROOT, "docs", page))
