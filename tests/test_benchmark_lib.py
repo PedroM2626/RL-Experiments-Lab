@@ -59,7 +59,7 @@ def mock_procgen_if_absent(monkeypatch):
         ):
             return MockProcgenEnv(vector=vector)
 
-        monkeypatch.setattr("benchmark_lib.make_procgen_env", _mock_make_procgen_env)
+        monkeypatch.setattr("core.benchmark_lib.make_procgen_env", _mock_make_procgen_env)
 
 
 def test_make_eval_env_visual():
