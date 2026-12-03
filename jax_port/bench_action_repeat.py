@@ -95,6 +95,7 @@ def train_action_repeat(game, k, seed, target_frames=100_000, num_envs=64, rollo
         b_val = np.empty((T, N), np.float32)
         b_logp = np.empty((T, N), np.float32)
 
+        filled = 0
         for t in range(T):
             if frames >= target_frames:
                 break
@@ -114,8 +115,9 @@ def train_action_repeat(game, k, seed, target_frames=100_000, num_envs=64, rollo
             for i in np.where(done)[0]:
                 ep_rets.append(float(cur_ret[i]))
                 cur_ret[i] = 0.0
+            filled = t + 1
 
-        cut = t + 1 if frames >= target_frames and t < T - 1 else T
+        cut = filled    # only the rows written: until 03/12/2026 one unwritten row followed them
         ob = preprocess(jnp.asarray(env.obs, device=device))
         key, kf = jax.random.split(key)
         _, last_v = forward_fn(state[0], ob, kf)

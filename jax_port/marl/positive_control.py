@@ -60,6 +60,8 @@ def main():
     ap.add_argument("--shaping-horizon", type=int, default=0)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--eval-eps", type=int, default=64)
+    ap.add_argument("--bounded-mixer", action="store_true", help="QMIX with the gain-bounded mixer")
+    ap.add_argument("--skip-weight", type=float, default=0.0)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
@@ -72,7 +74,8 @@ def main():
             algo=a.algo, map=a.env, seed=a.seed, timesteps=a.timesteps,
             lr=a.lr if a.lr != 3e-4 else 1e-4, num_envs=32, eval_eps=a.eval_eps,
             eval_envs=8, out=a.out + ".train.json", recurrent=False, ckpt=None,
-            resume=None, tau=0.0, target_update_interval=500)
+            resume=None, tau=0.0, target_update_interval=500,
+            bounded_mixer=a.bounded_mixer, skip_weight=a.skip_weight)
         out = train_ql.train(args)
     else:
         args = argparse.Namespace(
@@ -83,6 +86,7 @@ def main():
         out = ppo_marl.train(args)
     cell = {"env": a.env, "algo": a.algo, "seed": a.seed, "timesteps": out["timesteps"],
             "shaping_horizon": a.shaping_horizon, "lr": a.lr,
+            "mixer": {"bounded": a.bounded_mixer, "skip_weight": a.skip_weight} if a.algo == "qmix" else None,
             "wall_s": round(time.perf_counter() - t0, 1), "random": rnd,
             "train_ret_mean": out.get("train_ret_mean"), "eval": out["eval"],
             "verdict": verdict(a.env, rnd, out["eval"]["mean_return"]),

@@ -105,7 +105,8 @@ def test_section_156_prints_the_rerun_table_from_the_artifact(grid, section):
     by = grid["smax_rerun"]["by_algo_map"]
     for algo in ("tarmac", "mappo", "ippo", "cte", "vdn", "qmix", "mapoca"):
         row = by[f"{algo}|3m"]
-        m = re.search(rf"\| `{algo}` \| ([\d.]+) \| (?:\*\*)?([\d.]+)(?:\*\*)? \|", section)
+        label = f"`{algo}` (original mixer)" if algo == "qmix" else f"`{algo}`"
+        m = re.search(rf"\| {re.escape(label)} \| ([\d.]+) \| (?:\*\*)?([\d.]+)(?:\*\*)? \|", section)
         assert m, algo
         assert m.group(1) == _fmt(row["mean_eval_return"]), algo
         assert m.group(2) == _fmt(row["mean_eval_winrate"]), algo
@@ -127,7 +128,8 @@ def test_retraction_and_open_defects_are_stated(section):
     assert "0.0` by construction" in section
     assert "missed the criterion fixed in advance" in section
     assert "post-hoc" in section
-    assert "QMIX is not fixed" in section
+    assert "QMIX diverged because its mixer amplifies the bootstrapped target" in section
+    assert "No statement about MA-POCA itself follows" in section
 
 
 def test_section_1545_carries_its_retraction():
@@ -140,3 +142,43 @@ def test_section_1545_carries_its_retraction():
     assert "withdrawn 02/12/2026" in sec
     # the sentence that called the question settled must not survive unqualified
     assert "This settles the methodological integrity" not in sec
+
+
+def test_qmix_diagnosis_supports_the_gain_story(grid):
+    d = grid["qmix_diagnosis"]
+    on, off = d["online_mpe_200k_steps"], d["offline_frozen_data_20k_grad_steps"]
+    original = [k for k in on if k.startswith("qmix_") and "bounded" not in k]
+    assert len(original) == 11 and all(on[k]["diverged"] for k in original)
+    assert not on["vdn_base"]["diverged"] and not on["qmix_bounded_skip05"]["diverged"]
+    assert max(on[k]["last"]["q_tot_absmax"] for k in original) < 2e11
+    assert min(on[k]["last"]["q_tot_absmax"] for k in original) > 6e3
+    # the scale of Q_tot at the first log row, against the largest per-agent Q, is the gain at initialisation
+    first = on["qmix_base"]["first"]
+    assert first["q_tot_mean"] > 10 and first["q_agent_absmax"] < 3
+    # offline: the update alone diverges, a pure regression (gamma 0) and a gain cap do not
+    assert off["qmix"]["diverged"] and off["qmix"]["last"]["mixer_gain"] > 100
+    assert not off["qmix_gamma0"]["diverged"]
+    assert not off["qmix_gaincap1"]["diverged"] and not off["qmix_gaincap3"]["diverged"]
+    assert off["qmix_online_target_mixer"]["diverged"]
+    # the bounded mixer alone can go dead; the skip weight keeps a gain of at least skip * agents
+    assert off["qmix_bounded"]["last"]["mixer_gain"] < 0.01
+    assert off["qmix_bounded_skip05"]["last"]["mixer_gain"] >= 1.5 - 1e-6
+
+
+def test_bounded_qmix_control_and_smax_rerun_are_reported_as_measured(grid):
+    c = grid["positive_control_qmix_bounded"]["by_env_algo"]["mpe_spread|qmix"]
+    assert c["passed"] == 1 and c["cells"] == 3 and c["mean_eval_return"] > -21
+    s = grid["smax_rerun_qmix_bounded"]
+    assert s["by_algo_map"]["qmix-bounded|3m"]["mean_eval_winrate"] < 0.05
+    assert all(r["inside_bounds"] for r in s["cells"])
+
+
+def test_mapoca_variants_in_the_prose_match_the_artifact(grid, section):
+    m = grid["mapoca_diagnosis"]
+    assert len(m) == 14
+    biased = [m[k] for k in ("mpe_base", "mpe_norm", "mpe_detach", "mpe_detach_norm")]
+    assert all(r["train_return_mean"] < -60 for r in biased)           # worse than random (-27.3)
+    unbiased = [m[k] for k in ("mpe_mc", "mpe_mc_norm")]
+    assert all(-32 < r["train_return_mean"] < -24 for r in unbiased)   # no collapse, no learning
+    assert all(m[k]["eval_return"] < 0.5 for k in m if m[k]["env"] == "3m")
+    assert "−64 against −27.3" in section and "MPE training return −29.9, and −25.9" in section

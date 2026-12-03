@@ -123,7 +123,8 @@ def train_recurrent_ql(args):
     venv = make_venv(args, N, args.seed)
     A, NA = venv.n_agents, venv.n_actions
     qnet = RecurrentQ(n_actions=NA)
-    mixer = QMixer(n_agents=A)
+    mixer = QMixer(n_agents=A, bounded=getattr(args, "bounded_mixer", False),
+                   skip_weight=getattr(args, "skip_weight", 0.0))
     key, k0, k1 = jax.random.split(key, 3)
     params = {"q": qnet.init(k0, jnp.zeros((1, L, venv.obs_dim)),
                              jnp.zeros((1, REC_H)), jnp.zeros((1, L), bool)),
@@ -317,6 +318,10 @@ def main():
                     help="Polyak soft target update rate (e.g. 0.01)")
     ap.add_argument("--target-update-interval", type=int, default=500,
                     help="target network update interval in gradient steps")
+    ap.add_argument("--bounded-mixer", action="store_true",
+                    help="QMIX: gain-bounded mixer (section 15.6); default is the original mixer")
+    ap.add_argument("--skip-weight", type=float, default=0.0,
+                    help="QMIX: convex weight of the VDN sum in Q_tot (with --bounded-mixer)")
     train(ap.parse_args())
 
 
@@ -333,7 +338,8 @@ def train(args):
     venv = make_venv(args, N, args.seed)
     A, NA = venv.n_agents, venv.n_actions
     qnet = ActorOnly(n_actions=NA)
-    mixer = QMixer(n_agents=A)
+    mixer = QMixer(n_agents=A, bounded=getattr(args, "bounded_mixer", False),
+                   skip_weight=getattr(args, "skip_weight", 0.0))
     key, k0, k1 = jax.random.split(key, 3)
     params = {"q": qnet.init(k0, jnp.zeros((1, venv.obs_dim))),
               "mix": mixer.init(k1, jnp.zeros((1, A)),
@@ -342,7 +348,8 @@ def train(args):
     opt = optax.chain(optax.clip_by_global_norm(10.0),
                       optax.adam(getattr(args, "lr", 1e-4)))
     opt_state = opt.init(params)
-    update = make_ql_update(qnet, mixer, opt, kind=args.algo)
+    update = make_ql_update(qnet, mixer, opt, kind=args.algo,
+                           double_q=getattr(args, "double_q", False))
 
     @jax.jit
     def greedy(p, obs):

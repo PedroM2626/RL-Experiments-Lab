@@ -1,0 +1,1433 @@
+{
+ "_provenance": {
+  "produced_by": "summarize_random_floor.py --extract-followup",
+  "raw": "jax_port/results_grade/{probe_50k,hrl_clean}, jax_port/results_followup/"
+ },
+ "cells": [
+  {
+   "source": "port_probe_50k",
+   "cfg": "classic",
+   "arm": "classic@100k",
+   "game": "coinrun",
+   "seed": 42,
+   "eps": 30,
+   "eval_unseen": 4.667
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "classic",
+   "arm": "classic@50k",
+   "game": "coinrun",
+   "seed": 42,
+   "eps": 30,
+   "eval_unseen": 3.667
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "classic",
+   "arm": "classic@100k",
+   "game": "coinrun",
+   "seed": 43,
+   "eps": 30,
+   "eval_unseen": 5.333
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "classic",
+   "arm": "classic@50k",
+   "game": "coinrun",
+   "seed": 43,
+   "eps": 30,
+   "eval_unseen": 5.333
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "classic",
+   "arm": "classic@100k",
+   "game": "starpilot",
+   "seed": 42,
+   "eps": 30,
+   "eval_unseen": 3.433
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "classic",
+   "arm": "classic@50k",
+   "game": "starpilot",
+   "seed": 42,
+   "eps": 30,
+   "eval_unseen": 2.0
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "classic",
+   "arm": "classic@100k",
+   "game": "starpilot",
+   "seed": 43,
+   "eps": 30,
+   "eval_unseen": 2.667
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "classic",
+   "arm": "classic@50k",
+   "game": "starpilot",
+   "seed": 43,
+   "eps": 30,
+   "eval_unseen": 2.033
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "mlp",
+   "arm": "mlp@100k",
+   "game": "coinrun",
+   "seed": 42,
+   "eps": 30,
+   "eval_unseen": 0.0
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "mlp",
+   "arm": "mlp@50k",
+   "game": "coinrun",
+   "seed": 42,
+   "eps": 30,
+   "eval_unseen": 0.0
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "mlp",
+   "arm": "mlp@100k",
+   "game": "coinrun",
+   "seed": 43,
+   "eps": 30,
+   "eval_unseen": 6.0
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "mlp",
+   "arm": "mlp@50k",
+   "game": "coinrun",
+   "seed": 43,
+   "eps": 30,
+   "eval_unseen": 5.0
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "mlp",
+   "arm": "mlp@100k",
+   "game": "starpilot",
+   "seed": 42,
+   "eps": 30,
+   "eval_unseen": 2.167
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "mlp",
+   "arm": "mlp@50k",
+   "game": "starpilot",
+   "seed": 42,
+   "eps": 30,
+   "eval_unseen": 1.9
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "mlp",
+   "arm": "mlp@100k",
+   "game": "starpilot",
+   "seed": 43,
+   "eps": 30,
+   "eval_unseen": 2.9
+  },
+  {
+   "source": "port_probe_50k",
+   "cfg": "mlp",
+   "arm": "mlp@50k",
+   "game": "starpilot",
+   "seed": 43,
+   "eps": 30,
+   "eval_unseen": 1.967
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "bossfight",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 0.04
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "bossfight",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 0.03
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "bossfight",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 0.02
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "bossfight",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 0.11
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "bossfight",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 0.03
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "dodgeball",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 1.16
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "dodgeball",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 0.96
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "dodgeball",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 1.18
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "dodgeball",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 1.08
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "dodgeball",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 1.0
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "starpilot",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 2.35
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "starpilot",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 2.47
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "starpilot",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 2.96
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "starpilot",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 3.3
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "aug_noise",
+   "arm": "aug_noise",
+   "game": "starpilot",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 2.26
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "bossfight",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 0.26
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "bossfight",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 0.14
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "bossfight",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 0.13
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "bossfight",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 0.01
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "bossfight",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 0.03
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "dodgeball",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 1.28
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "dodgeball",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 1.08
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "dodgeball",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 1.24
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "dodgeball",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 1.04
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "dodgeball",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 1.04
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "starpilot",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 2.16
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "starpilot",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 2.54
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "starpilot",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 2.3
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "starpilot",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 2.72
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "contrastive",
+   "arm": "contrastive",
+   "game": "starpilot",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 2.57
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "bossfight",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 0.27
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "bossfight",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 0.04
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "bossfight",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 0.27
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "bossfight",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 0.36
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "bossfight",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 0.53
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "dodgeball",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 1.3
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "dodgeball",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 1.38
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "dodgeball",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 1.24
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "dodgeball",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 1.38
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "dodgeball",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 1.12
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "starpilot",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 2.96
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "starpilot",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 2.36
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "starpilot",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 2.71
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "starpilot",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 3.27
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "impoola",
+   "arm": "impoola",
+   "game": "starpilot",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 2.58
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "bossfight",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 0.17
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "bossfight",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 0.04
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "bossfight",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 0.09
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "bossfight",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 0.12
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "bossfight",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 0.02
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "dodgeball",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 1.4
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "dodgeball",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 0.94
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "dodgeball",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 1.26
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "dodgeball",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 1.32
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "dodgeball",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 1.18
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "starpilot",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 2.36
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "starpilot",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 2.11
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "starpilot",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 2.64
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "starpilot",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 2.07
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "mlp",
+   "arm": "mlp",
+   "game": "starpilot",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 2.41
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "bossfight",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 0.13
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "bossfight",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 0.12
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "bossfight",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 0.12
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "bossfight",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 0.01
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "bossfight",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 0.12
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "dodgeball",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 1.32
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "dodgeball",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 1.0
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "dodgeball",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 1.18
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "dodgeball",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 1.38
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "dodgeball",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 1.24
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "starpilot",
+   "seed": 47,
+   "eps": 100,
+   "eval_unseen": 2.24
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "starpilot",
+   "seed": 48,
+   "eps": 100,
+   "eval_unseen": 2.64
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "starpilot",
+   "seed": 49,
+   "eps": 100,
+   "eval_unseen": 2.37
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "starpilot",
+   "seed": 50,
+   "eps": 100,
+   "eval_unseen": 3.08
+  },
+  {
+   "source": "port_top10_new",
+   "cfg": "spatial",
+   "arm": "spatial",
+   "game": "starpilot",
+   "seed": 51,
+   "eps": 100,
+   "eval_unseen": 1.89
+  },
+  {
+   "source": "port_hrl_500k",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "plunder",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 3.15
+  },
+  {
+   "source": "port_hrl_500k",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "plunder",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 3.79
+  },
+  {
+   "source": "port_hrl_500k",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "plunder",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 3.31
+  },
+  {
+   "source": "port_hrl_500k",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "plunder",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 3.89
+  },
+  {
+   "source": "port_hrl_500k",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "plunder",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 4.01
+  },
+  {
+   "source": "port_hrl_500k",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "plunder",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 4.67
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "flat",
+   "arm": "flat",
+   "game": "jumper",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 2.7,
+   "first_rollout_frames": 8192,
+   "frames": 100032,
+   "eval_unseen_det": 0.5
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "flat",
+   "arm": "flat",
+   "game": "jumper",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 4.7,
+   "first_rollout_frames": 8192,
+   "frames": 100032,
+   "eval_unseen_det": 1.6
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "flat",
+   "arm": "flat",
+   "game": "jumper",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 3.4,
+   "first_rollout_frames": 8192,
+   "frames": 100032,
+   "eval_unseen_det": 0.5
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "flat",
+   "arm": "flat",
+   "game": "jumper",
+   "seed": 45,
+   "eps": 100,
+   "eval_unseen": 3.1,
+   "first_rollout_frames": 8192,
+   "frames": 100032,
+   "eval_unseen_det": 0.4
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "flat",
+   "arm": "flat",
+   "game": "jumper",
+   "seed": 46,
+   "eps": 100,
+   "eval_unseen": 3.4,
+   "first_rollout_frames": 8192,
+   "frames": 100032,
+   "eval_unseen_det": 0.6
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "flat",
+   "arm": "flat",
+   "game": "plunder",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 3.79,
+   "first_rollout_frames": 8192,
+   "frames": 100032,
+   "eval_unseen_det": 1.92
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "flat",
+   "arm": "flat",
+   "game": "plunder",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 4.65,
+   "first_rollout_frames": 8192,
+   "frames": 100032,
+   "eval_unseen_det": 2.05
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "flat",
+   "arm": "flat",
+   "game": "plunder",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 4.22,
+   "first_rollout_frames": 8192,
+   "frames": 100032,
+   "eval_unseen_det": 1.71
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "flat",
+   "arm": "flat",
+   "game": "plunder",
+   "seed": 45,
+   "eps": 100,
+   "eval_unseen": 4.13,
+   "first_rollout_frames": 8192,
+   "frames": 100032,
+   "eval_unseen_det": 1.71
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "flat",
+   "arm": "flat",
+   "game": "plunder",
+   "seed": 46,
+   "eps": 100,
+   "eval_unseen": 4.39,
+   "first_rollout_frames": 8192,
+   "frames": 100032,
+   "eval_unseen_det": 1.92
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "jumper",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 5.0,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.0
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "jumper",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 4.7,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 2.0
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "jumper",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 5.3,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 2.0
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "jumper",
+   "seed": 45,
+   "eps": 100,
+   "eval_unseen": 4.6,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.8
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "jumper",
+   "seed": 46,
+   "eps": 100,
+   "eval_unseen": 5.3,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.6
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "plunder",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 2.59,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.65
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "plunder",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 3.45,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.93
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "plunder",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 3.22,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.66
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "plunder",
+   "seed": 45,
+   "eps": 100,
+   "eval_unseen": 2.94,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.73
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "plunder",
+   "seed": 46,
+   "eps": 100,
+   "eval_unseen": 3.43,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.92
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "jumper",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 3.8,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.0
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "jumper",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 4.4,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.1
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "jumper",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 3.7,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.2
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "jumper",
+   "seed": 45,
+   "eps": 100,
+   "eval_unseen": 3.4,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.3
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "jumper",
+   "seed": 46,
+   "eps": 100,
+   "eval_unseen": 3.5,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.4
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "plunder",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 3.59,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.06
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "plunder",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 4.24,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.0
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "plunder",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 4.45,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.0
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "plunder",
+   "seed": 45,
+   "eps": 100,
+   "eval_unseen": 4.18,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.0
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "plunder",
+   "seed": 46,
+   "eps": 100,
+   "eval_unseen": 4.19,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.0
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "skip4",
+   "arm": "skip4",
+   "game": "jumper",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 3.7,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 0.9
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "skip4",
+   "arm": "skip4",
+   "game": "jumper",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 4.3,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.4
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "skip4",
+   "arm": "skip4",
+   "game": "jumper",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 3.9,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.3
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "skip4",
+   "arm": "skip4",
+   "game": "jumper",
+   "seed": 45,
+   "eps": 100,
+   "eval_unseen": 4.0,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.8
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "skip4",
+   "arm": "skip4",
+   "game": "jumper",
+   "seed": 46,
+   "eps": 100,
+   "eval_unseen": 4.4,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.4
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "skip4",
+   "arm": "skip4",
+   "game": "plunder",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 3.12,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.65
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "skip4",
+   "arm": "skip4",
+   "game": "plunder",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 3.42,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.93
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "skip4",
+   "arm": "skip4",
+   "game": "plunder",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 3.62,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.7
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "skip4",
+   "arm": "skip4",
+   "game": "plunder",
+   "seed": 45,
+   "eps": 100,
+   "eval_unseen": 3.16,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.73
+  },
+  {
+   "source": "port_hrl_clean",
+   "cfg": "skip4",
+   "arm": "skip4",
+   "game": "plunder",
+   "seed": 46,
+   "eps": 100,
+   "eval_unseen": 3.28,
+   "first_rollout_frames": 32768,
+   "frames": 100096,
+   "eval_unseen_det": 1.92
+  },
+  {
+   "source": "port_hrl_500k_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "plunder",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 3.05,
+   "first_rollout_frames": 32768,
+   "frames": 500224,
+   "eval_unseen_det": 1.73
+  },
+  {
+   "source": "port_hrl_500k_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "plunder",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 3.36,
+   "first_rollout_frames": 32768,
+   "frames": 500224,
+   "eval_unseen_det": 1.05
+  },
+  {
+   "source": "port_hrl_500k_clean",
+   "cfg": "hrl",
+   "arm": "hrl",
+   "game": "plunder",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 3.43,
+   "first_rollout_frames": 32768,
+   "frames": 500224,
+   "eval_unseen_det": 1.28
+  },
+  {
+   "source": "port_hrl_500k_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "plunder",
+   "seed": 42,
+   "eps": 100,
+   "eval_unseen": 3.15,
+   "first_rollout_frames": 32768,
+   "frames": 500224,
+   "eval_unseen_det": 0.0
+  },
+  {
+   "source": "port_hrl_500k_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "plunder",
+   "seed": 43,
+   "eps": 100,
+   "eval_unseen": 4.26,
+   "first_rollout_frames": 32768,
+   "frames": 500224,
+   "eval_unseen_det": 0.0
+  },
+  {
+   "source": "port_hrl_500k_clean",
+   "cfg": "hrl_learned",
+   "arm": "hrl_learned",
+   "game": "plunder",
+   "seed": 44,
+   "eps": 100,
+   "eval_unseen": 4.59,
+   "first_rollout_frames": 32768,
+   "frames": 500224,
+   "eval_unseen_det": 0.0
+  }
+ ]
+}

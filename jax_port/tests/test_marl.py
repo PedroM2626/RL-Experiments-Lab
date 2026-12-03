@@ -243,12 +243,85 @@ def test_marl_sequential_buffer():
     return True
 
 
+def test_qmix_mixer_gain():
+    """Section 15.6: the default QMixer starts with a gain far above 1 per agent, which is what lets the
+    bootstrapped target amplify its own error; the bounded mixer cannot, and with a skip weight it cannot go dead."""
+    import jax
+    import jax.numpy as jnp
+    from jax_port.marl.qmix import QMixer
+    A, S, B = 3, 11, 64
+    q = jax.random.normal(jax.random.PRNGKey(0), (B, A)) * 3.0
+    st = jax.random.normal(jax.random.PRNGKey(1), (B, S))
+
+    def per_agent_gain(m):
+        mp = m.init(jax.random.PRNGKey(2), jnp.zeros((1, A)), jnp.zeros((1, S)))
+        g = jax.vmap(jax.grad(lambda a, s: m.apply(mp, a[None], s[None])[0]))(q, st)
+        return g                                                           # (B, A) = dQ_tot/dQ_a
+
+    default = per_agent_gain(QMixer(n_agents=A))
+    assert float(default.sum(-1).mean()) > 3.0, "default mixer no longer starts above VDN's gain"
+    bounded = per_agent_gain(QMixer(n_agents=A, bounded=True))
+    assert float(bounded.max()) <= 1.0 + 1e-5 and float(bounded.min()) >= -1e-6
+    skip = per_agent_gain(QMixer(n_agents=A, bounded=True, skip_weight=0.5))
+    assert float(skip.max()) <= 1.0 + 1e-5 and float(skip.min()) >= 0.5 - 1e-5
+    return True
+
+
+def test_double_q_target_picks_the_action_with_the_online_network():
+    import jax
+    import jax.numpy as jnp
+    from jax_port.marl.ppo_marl import ActorOnly
+    from jax_port.marl.qmix import ql_target
+    B, A, O, NA = 5, 2, 4, 6
+    qnet = ActorOnly(n_actions=NA)
+    tgt = qnet.init(jax.random.PRNGKey(0), jnp.zeros((1, O)))
+    onl = qnet.init(jax.random.PRNGKey(7), jnp.zeros((1, O)))
+    obs2 = jax.random.normal(jax.random.PRNGKey(1), (B, A, O))
+    rew, done = jnp.ones(B), jnp.zeros(B)
+    qt = qnet.apply(tgt, obs2.reshape(B * A, -1)).reshape(B, A, NA)
+    a_star = qnet.apply(onl, obs2.reshape(B * A, -1)).reshape(B, A, NA).argmax(-1)
+    want = 1.0 + 0.9 * jnp.take_along_axis(qt, a_star[..., None], -1)[..., 0].sum(-1)
+    got = ql_target(qnet, None, {"q": tgt}, obs2, None, rew, done, 0.9, "vdn", online_params={"q": onl})
+    assert jnp.allclose(got, want, atol=1e-5)
+    plain = ql_target(qnet, None, {"q": tgt}, obs2, None, rew, done, 0.9, "vdn")
+    assert not jnp.allclose(got, plain), "degenerate fixture: online and target agree on every argmax"
+    return True
+
+
+def test_mapoca_update_variants_are_finite():
+    import jax
+    import jax.numpy as jnp
+    import optax
+    from jax_port.marl.paradigms import AgentEncoder, AttnCritic, PolicyHead, make_mapoca_update
+    B, G, O, NA, S = 8, 3, 6, 5, 18
+    enc, cri, pol = AgentEncoder(), AttnCritic(n_actions=NA), PolicyHead(n_actions=NA)
+    k = jax.random.split(jax.random.PRNGKey(0), 4)
+    pe = enc.init(k[0], jnp.zeros((1, O)))
+    pp = pol.init(k[1], jnp.zeros((1, 64)))
+    pc = cri.init(k[2], jnp.zeros((1, G, 64)), jnp.zeros((1, G, NA)), jnp.zeros((1, S)))
+    obs = jax.random.normal(k[3], (B, G, O))
+    act = jnp.zeros((B, G), jnp.int32)
+    old_lp = jnp.full((B, G), -jnp.log(float(NA)))
+    ret, st = jnp.linspace(-20.0, 1.0, B), jax.random.normal(k[3], (B, S))
+    for kw in ({}, {"adv_norm": True}, {"detach_critic": True}, {"adv_mc": True}, {"adv_mc": True, "adv_norm": True}):
+        opt = optax.adam(3e-4)
+        upd = make_mapoca_update(enc, cri, pol, opt, NA, **kw)
+        a_s = ({"enc": pe, "pol": pp}, opt.init({"enc": pe, "pol": pp}))
+        c_s = (pc, opt.init(pc))
+        _, _, loss = upd(a_s, c_s, obs, act, old_lp, ret, st)
+        assert bool(jnp.isfinite(loss)), kw
+    return True
+
+
 def run_all():
     """Entry point used by tests.run_tests: every case, not just test_losses."""
     return {
         "battle_won": test_battle_won(),
         "adapter_terminal_state": test_adapter_reads_terminal_state_and_counts_wins(),
         "flat_ql_target": test_flat_ql_target_bootstraps_the_greedy_next_action(),
+        "qmix_mixer_gain": test_qmix_mixer_gain(),
+        "double_q_target": test_double_q_target_picks_the_action_with_the_online_network(),
+        "mapoca_variants": test_mapoca_update_variants_are_finite(),
         "adapter": test_adapter(),
         "losses": test_losses(),
         "recurrent_ql_loss": test_recurrent_ql_loss(),

@@ -25,6 +25,11 @@ CONTROL_BEFORE_QL_FIX = os.path.join(BASE, "results_grade", "marl_control_before
 FIXED = os.path.join(BASE, "results_grade", "marl_fixed", "marl")
 PUBLISHED = [os.path.join(BASE, "results_grade", d) for d in
              ("marl", "marl_remeasure", "marl_remeasure_2s3z")]
+CONTROL_QMIX_FIXED = os.path.join(BASE, "results_grade", "marl_control_qmix_fixed")
+QMIX_FIXED_SMAX = os.path.join(BASE, "results_grade", "marl_qmix_fixed", "marl")
+QMIX_DIAG = os.path.join(BASE, "results_grade", "qmix_diag")
+QMIX_PROBE = os.path.join(BASE, "results_grade", "qmix_probe")
+MAPOCA_DIAG = os.path.join(BASE, "results_grade", "mapoca_diag")
 REF = os.path.join(BASE, "results_grade", "marl_control_ref", "scripted_mpe.json")
 OUT = os.path.join(BASE, "marl_control_grid.json")
 
@@ -135,11 +140,51 @@ def fold_smax(rows):
             for k, g in sorted(out.items())}
 
 
+def _diag(directory, keys):
+    rows = {}
+    for f in sorted(glob.glob(os.path.join(directory, "*.json"))):
+        c = _load(f)
+        name = os.path.basename(f)[:-5]
+        last = c["log"][-1] if c.get("log") else {}
+        first = c["log"][0] if c.get("log") else {}
+        a = c.get("args", {})
+        rows[name] = {"args": {k: a[k] for k in keys if k in a},
+                      "final_train_return": c.get("final_train_return"),
+                      "diverged": c.get("diverged"),
+                      "first": {k: first[k] for k in ("steps", "grad_step", "q_tot_mean", "q_tot_absmax", "q_agent_absmax")
+                                if k in first},
+                      "last": {k: last[k] for k in ("q_tot_mean", "q_tot_absmax", "mixer_gain", "loss") if k in last}}
+    return rows
+
+
+def qmix_diagnosis():
+    keys = ("algo", "double_q", "huber", "lr", "tau", "embed", "mixer_init", "kernel_scale", "vdn_skip",
+            "bounded", "skip_weight", "reward_scale", "gamma", "online_target_mixer", "gain_cap",
+            "bounded_mixer", "timesteps", "grad_steps")
+    return {"online_mpe_200k_steps": _diag(QMIX_DIAG, keys), "offline_frozen_data_20k_grad_steps": _diag(QMIX_PROBE, keys)}
+
+
+def mapoca_diagnosis():
+    rows = {}
+    for f in sorted(glob.glob(os.path.join(MAPOCA_DIAG, "*.json"))):
+        if f.endswith(".train.json"):
+            continue
+        c = _load(f)
+        name = os.path.basename(f)[:-5]
+        env = "mpe_spread" if name.startswith("mpe_") else "3m"
+        rows[name] = {"env": env, "timesteps": c.get("timesteps"), "train_return_mean": c.get("train_ret_mean"),
+                      "eval_return": c["eval"]["mean_return"], "eval_winrate": c["eval"]["winrate"]}
+    return rows
+
+
 def build():
     ctrl = control_rows()
     before = control_rows(CONTROL_BEFORE_QL_FIX)
     pub = smax_rows(PUBLISHED, "published (adapter read the reset state)")
     fixed = smax_rows([FIXED], "re-run (adapter reads the terminal state)")
+    qfix_ctrl = control_rows(CONTROL_QMIX_FIXED)
+    qfix_smax = [dict(r, algo="qmix-bounded") for r in
+                 smax_rows([QMIX_FIXED_SMAX], "re-run, bounded mixer (terminal-state adapter)")]
     return {
         "_provenance": {
             "produced_by": "jax_port/summarize_marl_control.py",
@@ -155,6 +200,10 @@ def build():
             "cells": before, "by_env_algo": fold_control(before)},
         "positive_control": {"cells": ctrl, "by_env_algo": fold_control(ctrl),
                              "scripted_reference_mpe": scripted_reference()},
+        "qmix_diagnosis": qmix_diagnosis(),
+        "mapoca_diagnosis": mapoca_diagnosis(),
+        "positive_control_qmix_bounded": {"cells": qfix_ctrl, "by_env_algo": fold_control(qfix_ctrl)},
+        "smax_rerun_qmix_bounded": {"cells": qfix_smax, "by_algo_map": fold_smax(qfix_smax)},
         "smax_published": {"cells": pub, "by_algo_map": fold_smax(pub)},
         "smax_rerun": {"cells": fixed, "by_algo_map": fold_smax(fixed),
                        "all_inside_bounds": bool(fixed) and all(r["inside_bounds"] for r in fixed)},

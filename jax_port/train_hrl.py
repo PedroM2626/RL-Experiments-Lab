@@ -5,6 +5,12 @@ Four arms, same budget in primitive FRAMES (100k), identical PPO:
   skip4       : action-repeat 4 on 15 actions (control, without hierarchy)
   hrl         : meta PPO on 6 FIXED skills x 4 frames (SKILLS per game)
   hrl_learned : meta PPO (6 LATENT skills) + low pi(a|obs,z) co-trained
+FIXED 03/12/2026 (docs/jax-port.md 15.4.2): until then ``flat`` went through ``MacroGym3.step_macro``,
+which always held a primitive for DUR=4 frames, so every ``flat`` cell recorded before that date
+(``cells_summary.json``, suite ``hrl``) ran the ``skip4`` program. ``arm_dur`` now gives ``flat`` one
+frame per decision, in training and in evaluation; the other three arms are unchanged.
+Also fixed that day: when the frame budget ran out mid-rollout, the last update included one buffer
+row that was never written. Cells recorded before it carry that row, in every arm.
 Fixed skills (``compare_hrl.py:30`` + official procgen/env.py mapping):
   jumper : [4,1,7,5,2,8]  (wait/left/right/jump/jump_left/jump_right)
   plunder: [4,1,7,9,0,6]  (wait/left/right/shoot/shoot_left/shoot_right)
@@ -36,6 +42,12 @@ SKILLS = {
 }
 
 
+def arm_dur(arm):
+    """Primitive frames one decision of `arm` holds its action for (`hrl_learned` steps its low
+    level frame by frame outside the macro)."""
+    return 1 if arm == "flat" else DUR
+
+
 class MacroGym3:
     """N gym3 envs with macro-steps up to DUR frames (choice->prim map)."""
 
@@ -47,8 +59,8 @@ class MacroGym3:
         _, d, _ = self.env.observe()
         self.obs = d["rgb"] if isinstance(d, dict) else d
 
-    def step_macro(self, prims):
-        """prims: (N,) primitive actions (already mapped). Returns
+    def step_macro(self, prims, dur=DUR):
+        """prims: (N,) primitive actions (already mapped), held `dur` frames. Returns
         (obs, rew_sum, done_any, frames_consumed). Macro terminates per env
         on episode boundary (study); frames count every executed step.
         """
@@ -57,7 +69,7 @@ class MacroGym3:
         any_done = np.zeros(N, bool)
         active = np.ones(N, bool)
         rounds = 0
-        for _ in range(DUR):
+        for _ in range(dur):
             if not active.any():
                 break
             self.env.act(np.where(active, prims, 0))
@@ -178,6 +190,7 @@ def train(args):
         b_logp = np.empty((T, N), np.float32)
         if learned:
             L = []
+        filled = 0
         for t in range(T):
             if frames >= args.frames:
                 break
@@ -209,21 +222,19 @@ def train(args):
                     frames += N
                 b_rew[t], b_done[t] = mrew, mdone
             else:
-                obs, tot, dn, fr = menv.step_macro(prim_of(ch))
+                obs, tot, dn, fr = menv.step_macro(prim_of(ch), arm_dur(args.arm))
                 b_rew[t], b_done[t] = tot, dn
                 frames += int(fr)
             cur += b_rew[t]
             for i in np.where(b_done[t])[0]:
                 ep_rets.append(float(cur[i]))
                 cur[i] = 0.0
-        if frames >= args.frames and t < T - 1:
-            cut = t + 1
-            b_obs, b_act = b_obs[:cut], b_act[:cut]
-            b_rew, b_done, b_val, b_logp = (b_rew[:cut], b_done[:cut],
-                                            b_val[:cut], b_logp[:cut])
-            Tt = cut
-        else:
-            Tt = T if frames < args.frames else t + 1
+            filled = t + 1
+        # only the rows the loop wrote: the frame budget can run out mid-rollout
+        Tt = filled
+        b_obs, b_act = b_obs[:Tt], b_act[:Tt]
+        b_rew, b_done, b_val, b_logp = (b_rew[:Tt], b_done[:Tt],
+                                        b_val[:Tt], b_logp[:Tt])
         ob = preprocess(jnp.asarray(menv.obs, device=device))
         key, kf = jax.random.split(key)
         _, last_v = mfwd(mstate[0], ob, kf)
@@ -346,7 +357,7 @@ def evaluate_hrl(mstate, mfwd, lstate, lfwd, args, device, num_levels,
         elif args.arm == "hrl":
             _, tot, dn, _ = menv.step_macro(table[ch])
         else:
-            _, tot, dn, _ = menv.step_macro(ch)
+            _, tot, dn, _ = menv.step_macro(ch, arm_dur(args.arm))
         rets += tot
         for i in np.where(dn)[0]:
             all_rets.append(float(rets[i]))

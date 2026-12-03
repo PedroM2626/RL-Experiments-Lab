@@ -24,8 +24,7 @@ from jax_port.backbones import MlpBackbone
 from jax_port.marl.paradigms import (AgentEncoder, AttnCritic, JointBackbone,
                                      PolicyHead, TarMACActor,
                                      make_mapoca_update)
-from jax_port.marl.ppo_marl import CentralCritic, make_update_float
-from jax_port.marl.smax_vec import SmaxVec
+from jax_port.marl.ppo_marl import CentralCritic, make_update_float, make_venv
 from jax_port.networks import ActorCritic
 from jax_port.ppo import make_optimizer
 
@@ -38,7 +37,7 @@ def train(args):
     key = jax.random.PRNGKey(args.seed)
     device = jax.devices()[0]
     print(f"marl {args.algo} {args.map} device={device}", flush=True)
-    venv = SmaxVec(args.map, num_envs=args.num_envs, seed=args.seed)
+    venv = make_venv(args, args.num_envs, args.seed)   # SMAX map, or a positive-control environment
     A, NA, N = venv.n_agents, venv.n_actions, args.num_envs
     opt = make_optimizer(lr=3e-4)
     out_extra = {}
@@ -278,11 +277,15 @@ def train(args):
         p_pol = PolicyHead(n_actions=NA).init(
             k1, jnp.zeros((1, 64)))
         p_cri = critic.init(k2, jnp.zeros((1, A, 64)),
-                            jnp.zeros((1, A, NA)), jnp.zeros((1, 72)))
+                            jnp.zeros((1, A, NA)), jnp.zeros((1, venv.state_dim)))
         astate = ({"enc": p_enc, "pol": p_pol}, opt.init(
             {"enc": p_enc, "pol": p_pol}))
         cstate = (p_cri, opt.init(p_cri))
-        update_fn = make_mapoca_update(AgentEncoder(), critic, PolicyHead(n_actions=NA), opt, NA)
+        update_fn = make_mapoca_update(AgentEncoder(), critic, PolicyHead(n_actions=NA), opt, NA,
+                                        ent_coef=getattr(args, "ent", 0.01),
+                                        adv_norm=getattr(args, "adv_norm", False),
+                                        detach_critic=getattr(args, "detach_critic", False),
+                                        adv_mc=getattr(args, "adv_mc", False))
         rng = np.random.default_rng(args.seed)
         key2 = jax.random.PRNGKey(args.seed + 999)
         T, MB, N = args.rollout, args.minibatch, args.num_envs
@@ -367,8 +370,7 @@ def train(args):
 
 
 def evaluate_paradigm(venv, args, extra, device, key):
-    from jax_port.marl.smax_vec import SmaxVec
-    ev = SmaxVec(args.map, num_envs=args.eval_envs, seed=args.seed + 1000)
+    ev = make_venv(args, args.eval_envs, args.seed + 1000)
     wins, rets = [], []
     cur = np.zeros(args.eval_envs)
     kind = extra["kind"]
@@ -420,6 +422,12 @@ def main():
     ap.add_argument("--minibatch", type=int, default=1024)
     ap.add_argument("--eval-eps", type=int, default=32)
     ap.add_argument("--eval-envs", type=int, default=8)
+    ap.add_argument("--ent", type=float, default=0.01, help="MA-POCA entropy coefficient")
+    ap.add_argument("--adv-norm", action="store_true", help="MA-POCA: normalise the counterfactual advantage")
+    ap.add_argument("--detach-critic", action="store_true",
+                    help="MA-POCA: stop the critic loss from updating the shared encoder")
+    ap.add_argument("--adv-mc", action="store_true",
+                    help="MA-POCA: advantage = observed return - counterfactual baseline")
     ap.add_argument("--out", default="jax_port/marl_paradigm.json")
     train(ap.parse_args())
 

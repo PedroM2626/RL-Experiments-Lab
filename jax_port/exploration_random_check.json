@@ -1,0 +1,90 @@
+{
+ "steps_per_env": 6000,
+ "envs": 32,
+ "result": {
+  "coinrun": {
+   "exploration": {
+    "episodes": 382,
+    "frac_positive": 0.0,
+    "mean_return": 0.0
+   },
+   "easy": {
+    "episodes": 246,
+    "frac_positive": 0.29268,
+    "mean_return": 2.9268
+   }
+  },
+  "leaper": {
+   "exploration": {
+    "episodes": 2376,
+    "frac_positive": 0.0,
+    "mean_return": 0.0
+   },
+   "easy": {
+    "episodes": 1643,
+    "frac_positive": 0.26719,
+    "mean_return": 2.6719
+   }
+  },
+  "ninja": {
+   "exploration": {
+    "episodes": 970,
+    "frac_positive": 0.0,
+    "mean_return": 0.0
+   },
+   "easy": {
+    "episodes": 419,
+    "frac_positive": 0.27685,
+    "mean_return": 2.7685
+   }
+  },
+  "climber": {
+   "exploration": {
+    "episodes": 335,
+    "frac_positive": 0.0,
+    "mean_return": 0.0
+   },
+   "easy": {
+    "episodes": 227,
+    "frac_positive": 0.44934,
+    "mean_return": 2.1894
+   }
+  },
+  "maze": {
+   "exploration": {
+    "episodes": 352,
+    "frac_positive": 0.0,
+    "mean_return": 0.0
+   },
+   "easy": {
+    "episodes": 535,
+    "frac_positive": 0.44112,
+    "mean_return": 4.4112
+   }
+  },
+  "heist": {
+   "exploration": {
+    "episodes": 160,
+    "frac_positive": 0.0,
+    "mean_return": 0.0
+   },
+   "easy": {
+    "episodes": 208,
+    "frac_positive": 0.35577,
+    "mean_return": 3.5577
+   }
+  },
+  "jumper": {
+   "exploration": {
+    "episodes": 4110,
+    "frac_positive": 0.0,
+    "mean_return": 0.0
+   },
+   "easy": {
+    "episodes": 550,
+    "frac_positive": 0.38909,
+    "mean_return": 3.8909
+   }
+  }
+ }
+}

@@ -25,6 +25,8 @@ Evaluated four canonical offline RL paradigms on an offline dataset of 100,000 t
 
 > **Scientific Insight:** In pixel-observation discrete control with sparse rewards and high adversary lethality (`bossfight`), autoregressive sequence modeling conditioned on desired future returns (`Decision Transformer`) successfully discovered positive reward trajectories ($0.60$ mean return), outperforming all three value-based and behavioral cloning baselines which collapsed to $0.00$ due to distributional shift and compounding error under unguided rollouts.
 
+**Floor check (added 03/12/2026, `results/random_floor_audit.json`).** A uniform-random policy on the same 20 levels (seed `1042`) returns `0.00` on every episode, which is what `BC`, `IQL` and `CQL` return. `DT`'s `0.60` comes from 2 of its 20 episodes (`11.0` and `1.0`) and its interval includes zero, so the table does not show that any of the four methods beats a policy that never learned; the "successfully discovered positive reward trajectories ... outperforming" sentence above is withdrawn. One training seed per method.
+
 ### 6.2. Instrumentation Roadmap — 16 Items (the First 7 Prioritized by `cost × value`)
 
 The primary leverage point was not accumulating more architectures, but rigorously instrumenting the existing set. Ranked by `cost × value`:

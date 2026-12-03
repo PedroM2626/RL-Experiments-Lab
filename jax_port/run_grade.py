@@ -93,6 +93,8 @@ def cells(args):
         elif suite in ("memory", "memory_easy"):
             dist = "memory" if suite == "memory" else "easy"
             for cfg, (kind, ext, stack) in MEMORY_ARMS.items():
+                if args.configs and cfg not in args.configs:
+                    continue
                 for game in (args.games or MEMORY_GAMES_RUN):
                     for s in args.seeds:
                         for t in args.timesteps:
@@ -297,13 +299,16 @@ def run_cell(cell, args):
             seed=cell["seed"], num_envs=32, lr=args.ql_lr,
             recurrent=args.recurrent, tau=args.tau,
             target_update_interval=args.target_update_interval,
+            bounded_mixer=args.bounded_mixer, skip_weight=args.skip_weight,
             eval_eps=ee[0], eval_envs=8, out=path)
         return MQ.train(ns)
     if cell["kind"] in ("mapoca", "cte", "tarmac"):
         ns = types.SimpleNamespace(
             algo=cell["kind"], map=cell["game"], timesteps=cell["timesteps"],
             seed=cell["seed"], num_envs=args.num_envs, rollout=128,
-            minibatch=1024, eval_eps=ee[0], eval_envs=8, out=path)
+            minibatch=1024, eval_eps=ee[0], eval_envs=8, out=path,
+            ent=args.mapoca_ent, adv_norm=args.mapoca_adv_norm,
+            detach_critic=args.mapoca_detach_critic, adv_mc=args.mapoca_adv_mc)
         return MPA.train(ns)
     if cell["kind"] in ("dqn", "qrdqn"):
         ns = types.SimpleNamespace(
@@ -379,6 +384,14 @@ def main():
     ap.add_argument("--tau", type=float, default=0.0,
                     help="Polyak coefficient for VDN/QMIX target nets; 0 = hard copy "
                          "(train_ql default, and what every published MARL cell used)")
+    ap.add_argument("--bounded-mixer", action="store_true",
+                    help="qmix: gain-bounded mixer (section 15.6)")
+    ap.add_argument("--skip-weight", type=float, default=0.0,
+                    help="qmix: convex weight of the VDN sum (with --bounded-mixer)")
+    ap.add_argument("--mapoca-ent", type=float, default=0.01)
+    ap.add_argument("--mapoca-adv-norm", action="store_true")
+    ap.add_argument("--mapoca-detach-critic", action="store_true")
+    ap.add_argument("--mapoca-adv-mc", action="store_true")
     ap.add_argument("--target-update-interval", type=int, default=500,
                     help="hard target copy frequency in gradient steps (used when --tau is 0)")
     ap.add_argument("--master", default=os.path.join(BASE, "results_grade", "master.json"))

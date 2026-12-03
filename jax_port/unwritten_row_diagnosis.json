@@ -1,0 +1,74 @@
+{
+ "_provenance": {
+  "produced_by": "jax_port/diagnose_unwritten_row.py",
+  "old_rev": "3b6565f"
+ },
+ "runs": [
+  {
+   "game": "jumper",
+   "k": 8,
+   "seed": 42,
+   "row_reward_nonfinite": 0,
+   "row_reward_absmax_finite": 1.1008600735735763e-41,
+   "nonfinite_params": 0,
+   "params": 608944,
+   "stoch_unseen": 3.0,
+   "det_unseen": 1.0
+  },
+  {
+   "game": "jumper",
+   "k": 8,
+   "seed": 43,
+   "row_reward_nonfinite": 0,
+   "row_reward_absmax_finite": 1.1178157849919066e-41,
+   "nonfinite_params": 0,
+   "params": 608944,
+   "stoch_unseen": 3.6667,
+   "det_unseen": 1.0
+  },
+  {
+   "game": "jumper",
+   "k": 8,
+   "seed": 44,
+   "row_reward_nonfinite": 1,
+   "row_reward_absmax_finite": 1.3618552006795954e+22,
+   "nonfinite_params": 608944,
+   "params": 608944,
+   "stoch_unseen": 0.6667,
+   "det_unseen": 0.6667
+  },
+  {
+   "game": "plunder",
+   "k": 8,
+   "seed": 42,
+   "row_reward_nonfinite": 0,
+   "row_reward_absmax_finite": 1.1416378588854285e-41,
+   "nonfinite_params": 0,
+   "params": 608944,
+   "stoch_unseen": 2.1,
+   "det_unseen": 1.6333
+  },
+  {
+   "game": "plunder",
+   "k": 8,
+   "seed": 43,
+   "row_reward_nonfinite": 0,
+   "row_reward_absmax_finite": 1.1281853936279102e-41,
+   "nonfinite_params": 0,
+   "params": 608944,
+   "stoch_unseen": 1.8333,
+   "det_unseen": 1.4
+  },
+  {
+   "game": "plunder",
+   "k": 8,
+   "seed": 44,
+   "row_reward_nonfinite": 8,
+   "row_reward_absmax_finite": 3.3696833131911525e+22,
+   "nonfinite_params": 608944,
+   "params": 608944,
+   "stoch_unseen": 0.0,
+   "det_unseen": 0.0
+  }
+ ]
+}

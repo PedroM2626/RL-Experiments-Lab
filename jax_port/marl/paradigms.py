@@ -74,7 +74,7 @@ class TarMACActor(nn.Module):
 
 
 def make_mapoca_update(encoder, critic, actor, optimizer, n_actions,
-                       clip_range=0.2, ent_coef=0.01):
+                       clip_range=0.2, ent_coef=0.01, adv_norm=False, detach_critic=False, adv_mc=False):
     """Clipped actor with counterfactual advantage + TD critic.
 
     A^a = Q(s,u) - sum_{a'} pi(a'|tau_a) Q(s,(u_-a,a')). Q via AttnCritic
@@ -92,7 +92,11 @@ def make_mapoca_update(encoder, critic, actor, optimizer, n_actions,
             logp_all = jax.nn.log_softmax(logits)
             logp = jnp.take_along_axis(logp_all, act[..., None], -1).squeeze(-1)
             oh = jax.nn.one_hot(act, NA)
-            q = critic.apply(cp, embs, oh, state)
+            # the encoder belongs to the actor, but the critic's regression loss (return scale: up to
+            # hundreds on MPE) also flows into it; detach_critic keeps the critic from rewriting the
+            # policy's features
+            embs_c = jax.lax.stop_gradient(embs) if detach_critic else embs
+            q = critic.apply(cp, embs_c, oh, state)
             # Joint candidates J[b,g,ap,gg,:]: oh[b,gg] except at gg==g,
             # where onehot(ap) applies. Shapes: (B,G,NA,G,NA).
             eye5 = jnp.broadcast_to(jnp.eye(NA).reshape(1, 1, NA, 1, NA),
@@ -106,7 +110,7 @@ def make_mapoca_update(encoder, critic, actor, optimizer, n_actions,
             # Explicit batch (Bg=G*NA candidates with full context):
             # vmap would break (B,A,E) shape required by AttnCritic.
             Bg = B * G * NA
-            embs_ctx = jnp.broadcast_to(embs[:, None, None, :, :],
+            embs_ctx = jnp.broadcast_to(embs_c[:, None, None, :, :],
                                         (B, G, NA, G, embs.shape[-1]))
             st_ctx = jnp.broadcast_to(state[:, None, None, :],
                                       (B, G, NA, state.shape[-1]))
@@ -116,7 +120,13 @@ def make_mapoca_update(encoder, critic, actor, optimizer, n_actions,
             pi = jax.nn.softmax(jax.lax.stop_gradient(logits))
             baseline = (pi * qb).sum(-1)
             # COMA: one global Q(s,u) minus baseline per agent.
-            adv = jax.lax.stop_gradient(q[:, None] - baseline)
+            # adv_mc: use the observed return in place of the critic's Q(s,u). The baseline marginalises
+            # the agent's own action, so G - baseline is an unbiased policy gradient whatever the critic
+            # is; q - baseline is only as good as the critic's action dependence (biased while it learns).
+            first = ret_critic if adv_mc else q
+            adv = jax.lax.stop_gradient(first[:, None] - baseline)
+            if adv_norm:  # every PPO arm of this port normalises its advantage; MA-POCA did not
+                adv = (adv - adv.mean()) / (adv.std() + 1e-8)
             ratio = jnp.exp(logp - old_logp)
             pg = -jnp.mean(jnp.minimum(
                 ratio * adv,

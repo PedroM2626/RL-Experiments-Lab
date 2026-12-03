@@ -1,0 +1,314 @@
+{
+  "jumper_k1": {
+    "game": "jumper",
+    "k": 1,
+    "stoch_mean": 3.6666666666666665,
+    "stoch_std": 0.2721655269759086,
+    "det_mean": 1.4444444444444446,
+    "runs": [
+      {
+        "game": "jumper",
+        "k": 1,
+        "seed": 42,
+        "frames": 100032,
+        "wall_sec": 20.35,
+        "train_mean": 5.0,
+        "stoch_unseen": 3.6666666666666665,
+        "det_unseen": 1.0
+      },
+      {
+        "game": "jumper",
+        "k": 1,
+        "seed": 43,
+        "frames": 100032,
+        "wall_sec": 13.8,
+        "train_mean": 3.5,
+        "stoch_unseen": 3.3333333333333335,
+        "det_unseen": 1.0
+      },
+      {
+        "game": "jumper",
+        "k": 1,
+        "seed": 44,
+        "frames": 100032,
+        "wall_sec": 13.81,
+        "train_mean": 5.5,
+        "stoch_unseen": 4.0,
+        "det_unseen": 2.3333333333333335
+      }
+    ]
+  },
+  "jumper_k2": {
+    "game": "jumper",
+    "k": 2,
+    "stoch_mean": 3.444444444444444,
+    "stoch_std": 0.5665577237325317,
+    "det_mean": 1.222222222222222,
+    "runs": [
+      {
+        "game": "jumper",
+        "k": 2,
+        "seed": 42,
+        "frames": 100066,
+        "wall_sec": 12.7,
+        "train_mean": 5.5,
+        "stoch_unseen": 3.6666666666666665,
+        "det_unseen": 1.0
+      },
+      {
+        "game": "jumper",
+        "k": 2,
+        "seed": 43,
+        "frames": 100033,
+        "wall_sec": 10.5,
+        "train_mean": 5.0,
+        "stoch_unseen": 2.6666666666666665,
+        "det_unseen": 1.3333333333333333
+      },
+      {
+        "game": "jumper",
+        "k": 2,
+        "seed": 44,
+        "frames": 100050,
+        "wall_sec": 10.97,
+        "train_mean": 5.0,
+        "stoch_unseen": 4.0,
+        "det_unseen": 1.3333333333333333
+      }
+    ]
+  },
+  "jumper_k4": {
+    "game": "jumper",
+    "k": 4,
+    "stoch_mean": 3.111111111111111,
+    "stoch_std": 0.5665577237325315,
+    "det_mean": 1.222222222222222,
+    "runs": [
+      {
+        "game": "jumper",
+        "k": 4,
+        "seed": 42,
+        "frames": 100095,
+        "wall_sec": 10.85,
+        "train_mean": 4.5,
+        "stoch_unseen": 2.3333333333333335,
+        "det_unseen": 0.3333333333333333
+      },
+      {
+        "game": "jumper",
+        "k": 4,
+        "seed": 43,
+        "frames": 100069,
+        "wall_sec": 9.3,
+        "train_mean": 4.5,
+        "stoch_unseen": 3.3333333333333335,
+        "det_unseen": 0.6666666666666666
+      },
+      {
+        "game": "jumper",
+        "k": 4,
+        "seed": 44,
+        "frames": 100093,
+        "wall_sec": 9.21,
+        "train_mean": 5.0,
+        "stoch_unseen": 3.6666666666666665,
+        "det_unseen": 2.6666666666666665
+      }
+    ]
+  },
+  "jumper_k8": {
+    "game": "jumper",
+    "k": 8,
+    "stoch_mean": 3.444444444444444,
+    "stoch_std": 0.3142696805273544,
+    "det_mean": 0.6666666666666666,
+    "runs": [
+      {
+        "game": "jumper",
+        "k": 8,
+        "seed": 42,
+        "frames": 100036,
+        "wall_sec": 9.82,
+        "train_mean": 4.5,
+        "stoch_unseen": 3.0,
+        "det_unseen": 1.0
+      },
+      {
+        "game": "jumper",
+        "k": 8,
+        "seed": 43,
+        "frames": 100024,
+        "wall_sec": 8.23,
+        "train_mean": 4.0,
+        "stoch_unseen": 3.6666666666666665,
+        "det_unseen": 0.6666666666666666
+      },
+      {
+        "game": "jumper",
+        "k": 8,
+        "seed": 44,
+        "frames": 100170,
+        "wall_sec": 8.36,
+        "train_mean": 5.0,
+        "stoch_unseen": 3.6666666666666665,
+        "det_unseen": 0.3333333333333333
+      }
+    ]
+  },
+  "plunder_k1": {
+    "game": "plunder",
+    "k": 1,
+    "stoch_mean": 3.711111111111111,
+    "stoch_std": 0.694066563855174,
+    "det_mean": 1.6333333333333335,
+    "runs": [
+      {
+        "game": "plunder",
+        "k": 1,
+        "seed": 42,
+        "frames": 100032,
+        "wall_sec": 12.48,
+        "train_mean": 3.9,
+        "stoch_unseen": 3.7,
+        "det_unseen": 1.7666666666666666
+      },
+      {
+        "game": "plunder",
+        "k": 1,
+        "seed": 43,
+        "frames": 100032,
+        "wall_sec": 14.64,
+        "train_mean": 3.7,
+        "stoch_unseen": 2.8666666666666667,
+        "det_unseen": 1.4
+      },
+      {
+        "game": "plunder",
+        "k": 1,
+        "seed": 44,
+        "frames": 100032,
+        "wall_sec": 16.06,
+        "train_mean": 4.85,
+        "stoch_unseen": 4.566666666666666,
+        "det_unseen": 1.7333333333333334
+      }
+    ]
+  },
+  "plunder_k2": {
+    "game": "plunder",
+    "k": 2,
+    "stoch_mean": 3.733333333333333,
+    "stoch_std": 0.8114915394004539,
+    "det_mean": 1.6333333333333335,
+    "runs": [
+      {
+        "game": "plunder",
+        "k": 2,
+        "seed": 42,
+        "frames": 100079,
+        "wall_sec": 11.85,
+        "train_mean": 3.55,
+        "stoch_unseen": 4.0,
+        "det_unseen": 1.6333333333333333
+      },
+      {
+        "game": "plunder",
+        "k": 2,
+        "seed": 43,
+        "frames": 100084,
+        "wall_sec": 11.61,
+        "train_mean": 4.0,
+        "stoch_unseen": 2.6333333333333333,
+        "det_unseen": 1.4
+      },
+      {
+        "game": "plunder",
+        "k": 2,
+        "seed": 44,
+        "frames": 100072,
+        "wall_sec": 11.72,
+        "train_mean": 3.1,
+        "stoch_unseen": 4.566666666666666,
+        "det_unseen": 1.8666666666666667
+      }
+    ]
+  },
+  "plunder_k4": {
+    "game": "plunder",
+    "k": 4,
+    "stoch_mean": 2.944444444444444,
+    "stoch_std": 0.42716406192757966,
+    "det_mean": 1.6444444444444446,
+    "runs": [
+      {
+        "game": "plunder",
+        "k": 4,
+        "seed": 42,
+        "frames": 100060,
+        "wall_sec": 10.84,
+        "train_mean": 3.6,
+        "stoch_unseen": 2.533333333333333,
+        "det_unseen": 1.6333333333333333
+      },
+      {
+        "game": "plunder",
+        "k": 4,
+        "seed": 43,
+        "frames": 100067,
+        "wall_sec": 9.26,
+        "train_mean": 3.1,
+        "stoch_unseen": 2.7666666666666666,
+        "det_unseen": 1.4333333333333333
+      },
+      {
+        "game": "plunder",
+        "k": 4,
+        "seed": 44,
+        "frames": 100055,
+        "wall_sec": 9.04,
+        "train_mean": 3.2,
+        "stoch_unseen": 3.533333333333333,
+        "det_unseen": 1.8666666666666667
+      }
+    ]
+  },
+  "plunder_k8": {
+    "game": "plunder",
+    "k": 8,
+    "stoch_mean": 2.1888888888888887,
+    "stoch_std": 0.5737035841522483,
+    "det_mean": 1.6444444444444446,
+    "runs": [
+      {
+        "game": "plunder",
+        "k": 8,
+        "seed": 42,
+        "frames": 100248,
+        "wall_sec": 9.62,
+        "train_mean": 2.1,
+        "stoch_unseen": 1.8,
+        "det_unseen": 1.6333333333333333
+      },
+      {
+        "game": "plunder",
+        "k": 8,
+        "seed": 43,
+        "frames": 100216,
+        "wall_sec": 8.38,
+        "train_mean": 2.65,
+        "stoch_unseen": 1.7666666666666666,
+        "det_unseen": 1.4
+      },
+      {
+        "game": "plunder",
+        "k": 8,
+        "seed": 44,
+        "frames": 100208,
+        "wall_sec": 8.21,
+        "train_mean": 3.15,
+        "stoch_unseen": 3.0,
+        "det_unseen": 1.9
+      }
+    ]
+  }
+}

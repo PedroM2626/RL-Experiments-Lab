@@ -1,4 +1,5 @@
-"""Fold the Procgen `memory` and `exploration` grids (README 15.7 / 15.8).
+"""Fold the Procgen `memory` and `exploration` grids (README 15.7 / 15.8), and put them and the
+temporal grids of sections 15.4.6-15.4.9 against the uniform-random floor (jax_port/memory_random_check.json).
 
 Inputs : jax_port/results_grade/memory/*.json          suite `memory`        (distribution memory)
          jax_port/results_grade/memory_easy/*.json     suite `memory_easy`   (matched control, easy)
@@ -22,6 +23,7 @@ import sys
 BASE = os.path.dirname(os.path.abspath(__file__))
 RG = os.path.join(BASE, "results_grade")
 OUT = os.path.join(BASE, "memory_exploration_grid.json")
+FLOOR = os.path.join(BASE, "memory_random_check.json")     # uniform-random policy, the grid's protocol
 T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}
 BASELINE = {"memory": "classic", "exploration": "ppo"}
 
@@ -93,10 +95,23 @@ def paired(rows, baseline, game, cfg):
     return {s: a[s] - b[s] for s in sorted(set(a) & set(b))}
 
 
-def memory_block():
-    mem, easy = cells("memory"), cells("memory_easy")
+def vs_random(rows, mode, floor):
+    """(arm - uniform-random policy) per `game|cfg`, paired by evaluation seed (same level generator)."""
+    out = {}
+    for g, c in sorted({(r["game"], r["cfg"]) for r in rows}):
+        rnd = floor[g][mode]
+        d = [r["eval"] - rnd[str(r["seed"])] for r in rows
+             if r["game"] == g and r["cfg"] == c and str(r["seed"]) in rnd]
+        if d:
+            out[f"{g}|{c}"] = interval(d)
+    return out
+
+
+def memory_block(mem_dir="memory", easy_dir="memory_easy"):
+    mem, easy = cells(mem_dir), cells(easy_dir)
     games = sorted({r["game"] for r in mem + easy})
     cfgs = sorted({r["cfg"] for r in mem + easy} - {BASELINE["memory"]})
+    floor = _load(FLOOR)["result"]
     contrasts = {}
     for g in games:
         for c in cfgs:
@@ -107,11 +122,46 @@ def memory_block():
                 "vs_classic_easy": interval(list(de.values())) if de else None,
                 "interaction_memory_minus_easy": interval([dm[s] - de[s] for s in both]) if both else None}
     return {"memory": cell_table(mem), "easy": cell_table(easy), "contrasts": contrasts,
+            "random": {g: {m: round(sum(v.values()) / len(v), 3) for m, v in floor[g].items()} for g in games},
+            "vs_random": {"memory": vs_random(mem, "memory", floor), "easy": vs_random(easy, "easy", floor)},
             "cells": {"memory": len(mem), "easy": len(easy)}}
 
 
-def exploration_block():
-    ex, ctrl = cells("exploration_mode"), cells(os.path.join("exploration_mode_control", "exploration_mode"))
+def temporal_floor(suite, mode):
+    """The temporal grids of sections 15.4.6 / 15.4.7 against the uniform-random policy."""
+    floor = _load(FLOOR)["result"]
+    rows = cells(suite)
+    out = {}
+    for g in sorted({r["game"] for r in rows}):
+        rnd = floor[g][mode]
+        arms = {}
+        for c in sorted({r["cfg"] for r in rows if r["game"] == g}):
+            rs = [r for r in rows if r["game"] == g and r["cfg"] == c]
+            arms[c] = {"eval_mean": round(sum(r["eval"] for r in rs) / len(rs), 3),
+                       "vs_random": interval([r["eval"] - rnd[str(r["seed"])] for r in rs])}
+        out[g] = {"random": round(sum(rnd.values()) / len(rnd), 3), "arms": arms}
+    return out
+
+
+def single_frame_floor():
+    """The 20-episode single-frame benches of sections 15.4.8 / 15.4.9 against random, same protocol."""
+    floor = _load(FLOOR)["result_16envs_20eps"]
+    cave = _load(os.path.join(BASE, "..", "results", "caveflyer_multiseed_bench.json"))["summary"]
+    rnd = floor["caveflyer"]
+    out = {"caveflyer": {"random": round(sum(rnd.values()) / len(rnd), 3), "arms": {
+        c: {"eval_mean": v["mean"], "vs_random": interval([v["per_seed"][s] - rnd[s] for s in sorted(rnd)])}
+        for c, v in cave.items()}}}
+    star = _load(os.path.join(BASE, "results_stack1_bench_100k.json"))       # seed 42 only
+    out["starpilot"] = {"random": floor["starpilot"]["42"], "arms": {
+        r["model"]: {"eval_mean": r["eval_unseen_mean"], "ci95": r["eval_unseen_ci95"],
+                     "random_inside_ci95": bool(r["eval_unseen_ci95"][0] <= floor["starpilot"]["42"]
+                                                <= r["eval_unseen_ci95"][1])} for r in star}}
+    return out
+
+
+def exploration_block(ex_dir="exploration_mode",
+                      ctrl_dir=os.path.join("exploration_mode_control", "exploration_mode")):
+    ex, ctrl = cells(ex_dir), cells(ctrl_dir)
     games = sorted({r["game"] for r in ex})
     contrasts = {}
     for g in games:
@@ -131,10 +181,32 @@ def exploration_block():
             "note": "exploration mode pins ONE level: 'eval' is on the training level, not on unseen levels"}
 
 
+def _exists(*parts):
+    return os.path.isdir(os.path.join(RG, *parts))
+
+
 def build():
-    return {"_provenance": {"produced_by": "jax_port/summarize_memory_exploration.py",
-                            "paired_by": "seed", "interval": "t-interval over seeds"},
-            "memory": memory_block(), "exploration": exploration_block()}
+    out = {"_provenance": {"produced_by": "jax_port/summarize_memory_exploration.py",
+                           "paired_by": "seed", "interval": "t-interval over seeds"},
+           "memory": memory_block(), "exploration": exploration_block(),
+           "single_frame_floor": single_frame_floor()}
+    if _exists("temporal") and _exists("temporal_hard"):
+        out["temporal_floor"] = {"temporal": temporal_floor("temporal", "easy"),
+                                 "temporal_hard": temporal_floor("temporal_hard", "hard")}
+    # follow-up runs (section 15.7/15.8), each in its own directory so no budget is mixed in
+    if _exists("memory_more", "memory"):     # the three memory games not run first, 200k steps
+        out["memory_more"] = memory_block(os.path.join("memory_more", "memory"),
+                                          os.path.join("memory_more", "memory_easy"))
+    if _exists("memory_long", "memory"):     # the first three games at 1M steps, two arms
+        out["memory_long"] = memory_block(os.path.join("memory_long", "memory"),
+                                          os.path.join("memory_long", "memory_easy"))
+    if _exists("exploration_mode_long", "exploration_mode"):
+        out["exploration_long"] = exploration_block(
+            os.path.join("exploration_mode_long", "exploration_mode"), os.path.join("none", "none"))
+    if _exists("exploration_mode_probe", "exploration_mode"):   # the four other exploration games, 2M steps
+        out["exploration_probe"] = exploration_block(
+            os.path.join("exploration_mode_probe", "exploration_mode"), os.path.join("none", "none"))
+    return out
 
 
 def main():
@@ -156,7 +228,8 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(new, f, indent=1, sort_keys=True)
     m, e = new["memory"]["cells"], new["exploration"]["cells"]
-    print(f"wrote {OUT}: memory {m}, exploration {e}")
+    extra = {k: new[k]["cells"] for k in ("memory_more", "memory_long", "exploration_long", "exploration_probe") if k in new}
+    print(f"wrote {OUT}: memory {m}, exploration {e}" + (f", follow-ups {extra}" if extra else ""))
     return 0
 
 

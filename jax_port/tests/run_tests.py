@@ -24,6 +24,7 @@ CASES = [
     ("exploration", "jax_port.tests.test_exploration", "run_all", True),
     ("marl", "jax_port.tests.test_marl", "run_all", True),
     ("response", "jax_port.tests.test_response", "run_all", True),
+    ("hrl", "jax_port.tests.test_hrl", "run_all", True),
 ]
 
 

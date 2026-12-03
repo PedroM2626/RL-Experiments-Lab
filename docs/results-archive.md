@@ -202,6 +202,21 @@ Re-evaluation of identical checkpoints across `100 eps unseen` stochastic + `100
 
 > **4 Findings from the 30→100 Upgrade:** (1) **`mlp_vector` consolidates global 1st place** (`1.25`@10eps → `1.36`@30 → `1.43`@100 — the only model consistently at the top across all protocols). (2) **Exploration arms re-measured (24/09/2026)**: In `maze`, `ngu` achieves `2.76`, `ppo` `2.58`, `rnd` `2.54`, and `icm` `2.36`; in `heist`, `rnd` achieves `1.04`, `ngu` `0.80`, `ppo` `0.72`, and `icm` `0.60`. All differences remain within overlapping 95% confidence intervals, confirming that while wrappers execute correctly, unnormalized intrinsic error ($10^{-7}$/step) is insufficient to fundamentally reshape policy exploration in Procgen. (3) **Top-1 in `starpilot`/`dodgeball` inverts again** (`lstm→mlp`, `mlp→resnet18`) while `bossfight` remains stable — the upper tier is solid, while mid-tier rankings remain fluid. (4) **Mean absolute delta |Δ| is `0.108`** between @30 and @100: variance converges, and residual position shifts reinforce section 3.8: with `5 seeds`, no strict ranking order is mathematically frozen; the study reports credible trends with confidence intervals.
 
+**Floor check for the return tables (added 03/12/2026, `results/random_floor_audit.json`).** The tables of §3.1–§3.12 rank trained arms without asking which of them beat a policy that never learned. A uniform-random policy was run under their protocol (`random_floor_sb3.py`: one env, unseen levels, `seed+1000`, seeds 42–46) and every arm paired with it by evaluation seed, with 95% t-intervals, uncorrected for multiplicity:
+
+| Table | Game (random) | Arms above random | Not distinguishable | Below |
+|---|---|---:|---:|---:|
+| §3.12, 100 eps | `starpilot` (1.55) | 5 | 11 | 0 |
+| §3.12, 100 eps | `dodgeball` (0.60) | 8 | 8 | 0 |
+| §3.12, 100 eps | `bossfight` (0.04) | 0 | 16 | 0 |
+| §3.12, 100 eps | `maze` (3.94) | 0 | 0 | 4 |
+| §3.12, 100 eps | `heist` (3.14) | 0 | 0 | 4 |
+| §3.1, 10 eps | `coinrun` (2.80) | 3 | 1 | 0 |
+| §3.2, 10 eps | `bossfight` (0.00) | 0 | 4 | 0 |
+| §3.4, 10 eps | `bossfight` hard (0.00) | 0 | 11 | 0 |
+
+What follows for the rankings: **nothing on `bossfight` (easy or hard) is measurably better than random**, so its rows, and the third of the §3.7/§3.12 global means that comes from it, order noise; **every `maze`/`heist` arm is below random**, so no comparison among them (including `ICM` leading at 30 episodes in §3.10, where the 30-episode random policy scores `maze` 4.13 and `heist` 3.60 against the arms' `2.47–2.80` and `0.67–0.73`) is about exploring those games; `starpilot` and `dodgeball` have arms that learned something, and on `starpilot` the five above random include the top of the §3.12 table; `coinrun` is the one game where most arms clearly learned. A random-policy interval that includes zero is not proof that an arm learned nothing, only that this protocol cannot show it did. One correction to §3.14 item 4 follows: the single-seed anchor of §18.1 put `dodgeball` random at `0.96`, equal to `cnn_classic`; over five seeds it is `0.60` and `cnn_classic` is above it.
+
 ### 3.13. Budget Scaling — `compare_budget_scaling.py` (Completed: `24/24`, `0 errors`)
 
 > **Validity note (14/10/2026):** these runs trained on the single-stream recipe — the arms here are the state-independent policies of §3.6.2, so the plateau below is a plateau of *blind* policies. The same question under the responsive recipe is §3.6.8: there, `2.5×` budget changes return only by seed noise for the arms that read, regresses the `100k` seed-luck champion, and *deepens* the response measure instead.
@@ -216,6 +231,8 @@ Roadmap item #6: Does the advantage of top models persist under larger budgets? 
 | `dodgeball_mlp_vector` | 1.17±0.35 | 0.91±0.15 | 0.91±0.15 | **Stagnant** |
 
 > **3 Findings:** (1) **No learning curve scales monotonically with budget** — `250k` represents a minor inflection within empirical noise, and `500k` regresses or ties; a `5×` budget neither created nor eliminated an advantage. Answer to item #6: **larger budgets were not required** to differentiate these architectures; `100k` proved sufficient. (2) **Per-game relative advantages persist**: `mlp_vector` leads `starpilot` at `250k` (`3.23` vs `2.73`) and `resnet18` leads `dodgeball` across both budgets (`1.01/1.00` vs `0.91`) — confirming section 3.12. (3) **Generalization gap remains ≈ `0`/negative even at `500k`** — overfitting/memorization does not emerge with extended budgets, reinforcing section 3.10.
+
+**Floor check (added 03/12/2026).** At 100 episodes, 3 of the 4 `starpilot` curves of the `250k`/`500k` runs and 3 of the 4 `dodgeball` curves are above the random policy (`results/random_floor_audit.json`, `sb3_budget`); the exceptions are `resnet18` at `500k` on both games. Finding 2's per-game leads are differences between arms that did learn something, within overlapping intervals.
 
 ### 3.14. Robust Statistical Evaluation — NeurIPS 2021 RLiable Metrics (`rliable_metrics.py`, `run_rliable_eval.py`)
 

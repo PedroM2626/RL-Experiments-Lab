@@ -34,6 +34,17 @@
 
 > **4 Findings:** (1) **`jumper`: Gain stems purely from temporal abstraction, not hierarchy** — `skip4` ≈ `hrl` (`3.7`) achieve `4×` the return of `flat` (`0.90`); sustaining directional jumps over `4` consecutive frames is what solves the game mechanics, and the fixed skill library added zero benefit beyond action-repeat. (2) **`hrl_learned` ranks between `flat` and temporal-abstraction arms in `jumper`** (`2.96`) — co-training meta and low-level controllers requires a larger sample budget to match hand-engineered macro-actions. (3) **`plunder`: `hrl_learned` is the sole winning arm** (`4.16` vs `3.53` flat, with lowest standard deviation `0.33`) — fixed 4-frame firing macros disrupt aiming timing, whereas learned latent skills adapt flexibly; fixed macro arms merely match `flat`. (4) **Deterministic evaluation collapses policies in `jumper`** (`0.38–0.66`, stochastic exploration is vital), but in `plunder`, `hrl_learned` stands out (`det 2.70` vs `≤1.32`) — learned hierarchy produces a more deterministically exploitable policy. Generalization gap for `plunder hrl_learned` is `+0.97` (the only non-trivial positive gap).
 
+**Floor check and retraction (added 03/12/2026, `results/random_floor_audit.json`).** None of these arms had been compared with a policy that never learned. A uniform-random policy under the same protocol (one env, unseen levels, `seed+1000`, 100 episodes, seeds 42–46; for `skip4` and `hrl` it picks at random among that arm's own macro-actions, `random_floor_sb3.py`) gives, paired by evaluation seed with 95% t-intervals:
+
+| Arm | `jumper` arm / random | `jumper` arm − random | `plunder` arm / random | `plunder` arm − random |
+|---|---:|---:|---:|---:|
+| `flat` | 0.90 / 3.00 | −2.10 [−2.99, −1.21] | 3.53 / 4.42 | −0.89 [−1.63, −0.16] |
+| `skip4` | 3.76 / 3.22 | +0.54 [−0.36, 1.44] | 3.36 / 2.47 | +0.89 [0.48, 1.29] |
+| `hrl` | 3.72 / 4.18 | −0.46 [−1.76, 0.84] | 3.24 / 3.18 | +0.05 [−0.18, 0.29] |
+| `hrl_learned` | 2.96 / 3.00 | −0.04 [−0.70, 0.62] | 4.16 / 4.42 | −0.26 [−0.55, 0.02] |
+
+> **RETRACTION (03/12/2026): findings 1–3 above are withdrawn.** In `jumper` no arm beats its own random policy: `flat` is far **below** it, and the other three are indistinguishable from it, so the `4×` of `skip4` over `flat` is a trained arm at random level against a trained arm that lost to random, not a benefit of temporal abstraction. In `plunder` the arm credited as "the sole winning arm", `hrl_learned` (`4.16`), does not beat a random action on every frame (`4.42`), and `flat` is below it. The only cell of the table that beats its own random policy is `skip4` on `plunder`. Finding 4's deterministic returns (`det 2.70` at most) are not above these stochastic floors either. The measured returns stand; the conclusions drawn from their order do not.
+
 ### 11.2. Action-Repeat Duration Sweep ($k \in \{1, 2, 4, 8\}$) — Disentangling Physical Inertia from Hierarchy (`compare_action_repeat.py`, `jax_port/bench_action_repeat.py`)
 
 A critical theoretical question emerged from the HRL benchmark (Section 11.1): **Was the observed advantage of `skip4` and `hrl` purely an artifact of physical inertia and reduced decision frequency, or does hierarchical structure provide genuine inductive value?**
@@ -47,10 +58,23 @@ To isolate these factors, we executed an action-repeat parameter sweep across $k
 | `plunder` (stochastic) | 3.91±0.80 | 3.73±0.56 | 3.16±0.45 | 0.57±0.80 | **4.16±0.33** |
 | `plunder` (deterministic) | 1.68±0.20 | 1.63±0.19 | 1.64±0.18 | 0.19±0.13 | **2.70** |
 
-> **Empirical Findings:**
+> **Empirical Findings** (withdrawn 03/12/2026, see below):
 > 1. **Temporal Over-Commitment Collapse ($k=8$):** In both environments, repeating actions for $k=8$ consecutive frames causes policy collapse (`jumper` $1.44$, `plunder` $0.57$). In fast-paced games, an 8-frame ballistic commitment eliminates fine-grained obstacle avoidance and precise projectile interception.
 > 2. **`jumper` Mechanics:** Flat PPO ($k=1$) trained with dense decision steps achieved $3.78 \pm 0.42$, matching $k=2$ ($3.56$) and $k=4$ ($3.11$). In `jumper`, temporal commitment over $2-4$ frames maintains jumping momentum, but excessive commitment ($k=8$) leads to overshooting platforms.
 > 3. **Definitive Isolation of Hierarchy in `plunder`:** In `plunder`, **`hrl_learned` ($4.16 \pm 0.33$ stoch, $2.70$ det) strictly outperformed EVERY pure action-repeat duration** ($3.91$ at $k=1$, $3.73$ at $k=2$, $3.16$ at $k=4$, and $0.57$ at $k=8$). This conclusively demonstrates that the performance advantage of learned hierarchical options in `plunder` cannot be attributed to action repeat or physical inertia; rather, the low-level latent policy acquires adaptive, condition-dependent maneuvering and firing primitives that outperform static temporal repetition. Data serialized in `results/action_repeat_results.json`.
+
+**Floor check and retraction (added 03/12/2026).** The sweep ran in the JAX port (16 envs, first 30 episodes, seeds 42–44); a random policy through the same loop, repeating its action `k` frames, scores `jumper` 3.22 / 3.67 / 2.56 / 3.22 and `plunder` 4.06 / 3.29 / 2.02 / 1.49 for `k` = 1 / 2 / 4 / 8 (`jax_port/random_floor_port.json`). Paired by seed, no `jumper` cell is distinguishable from its random policy and on `plunder` only `k=4` is (+1.13 [0.09, 2.17]). **Findings 1–3 are withdrawn:** nothing in `jumper` shows what temporal commitment does to a learned policy, and the "definitive isolation of hierarchy" set an SB3 `hrl_learned` (`4.16`), itself not above its random policy (§11.1), against port cells that mostly are not above theirs.
+
+**The `k=8` collapse of finding 1 was a software defect (03/12/2026).** `bench_action_repeat.py` gave the last update of each run one buffer row that had never been written, and at `k=8` there are only two updates. Four of the six published `k=8` runs return exactly the same value stochastically and deterministically, the signature of a policy that plays one action whatever it sees; the two reproduced below are shown to be that, the other two share the signature. Training the six again with the old code (`jax_port/diagnose_unwritten_row.py`, `jax_port/unwritten_row_diagnosis.json`; the row's contents are leftover memory, so they differ from run to run), the row held `NaN` rewards in 2 of them, all `608,944` parameters became non-finite, and the returns came out as the published ones: `jumper` seed 44 (`0.67` stochastic, `0.67` deterministic) and `plunder` seed 44 (`0.00` stochastic, `0.00` deterministic). With the row removed (`results/action_repeat_results_rows_fixed.json`, same seeds and protocol):
+
+| Return (stochastic) | $k=1$ | $k=2$ | $k=4$ | $k=8$ |
+|---|---:|---:|---:|---:|
+| `jumper`, re-run | 3.67 | 3.44 | 3.11 | 3.44 |
+| `jumper`, random | 3.22 | 3.67 | 2.56 | 3.22 |
+| `plunder`, re-run | 3.71 | 3.73 | 2.94 | 2.19 |
+| `plunder`, random | 4.06 | 3.29 | 2.02 | 1.49 |
+
+No cell of the re-run is above its random policy, including `plunder` at `k=4` (+0.92 [−0.24, 2.08]), and no `k=8` run shows the collapse. The published table above is kept as the record of what ran; its `k=8` column should not be used.
 
 ## 12. Independent Benchmark — Value-Based vs Policy-Based (starpilot/dodgeball/bossfight)
 
@@ -84,6 +108,8 @@ To isolate these factors, we executed an action-repeat parameter sweep across $k
 
 > **4 Findings:** (1) **Policy-based algorithms decisively outperform value-based** (`1.07` vs `0.47`, a `2.3×` margin) — in `100k` visual steps, on-policy optimization outperforms value bootstrapping, validating the low-data hypothesis (section 1.4). (2) **QR-DQN significantly closes the gap** (`+60%` over vanilla `DQN` in `starpilot`: `1.04` vs `0.65`) and in `bossfight` (highly sparse, high variance) **it is the sole leading algorithm** (`0.28` vs `ppo 0.18`) — distributional RL provides tangible benefits precisely under high aleatoric/epistemic uncertainty. (3) **`A2C` matches or exceeds `PPO` in `starpilot`/`dodgeball`** (`2.38/0.89` vs `2.29/0.65`), but **collapses in `bossfight`** (`0.05` vs `0.18`) — without policy clipping, gradient outliers in sparse reward regimes destabilize policy weights; PPO's clipped surrogate objective proves essential where stability is critical. (4) **Generalization gap is `≈0` across all** `12` evaluation branches — neither algorithmic family overfits the training levels (consistent with sections 3.10/3.13). Context note: Absolute returns differ from section 3.12 because a uniform `NatureCNN` extractor was employed across all algorithms here (the primary study evaluated bespoke extractors) — comparisons remain fully valid *within* this benchmark.
 
+**Floor check (added 03/12/2026, `results/random_floor_audit.json`).** A uniform-random policy under this protocol scores `starpilot` 1.55, `dodgeball` 0.60 and `bossfight` 0.04. Paired by seed (95% t-intervals): on `starpilot` `ppo` is above it (+0.74 [0.21, 1.27]) and so is `a2c` (+0.84 [0.51, 1.17]), `dqn` is below it (−0.89 [−1.60, −0.18]) and `qrdqn` is not distinguishable (−0.50 [−1.14, 0.13]); on `dodgeball` no arm is above it and `dqn` is below (−0.42 [−0.70, −0.15]); on `bossfight` no arm is distinguishable from it. Finding 1 therefore holds on `starpilot` only, and means something more specific there: the policy-gradient arms learned and the value-based arms did not (the three-game family average of the value-based pair, `0.47`, is below the random policy's `0.73`). **Findings 2 and 3 are withdrawn:** "QR-DQN is the sole leading algorithm on `bossfight`" and "A2C collapses on `bossfight`" both order policies that cannot be told apart from random.
+
 ### 12.2. Learning Rate Sensitivity Test — Is the Deficit an Artifact of `1e-4`? (`lr_sensitivity.py`, Completed: `10/10`)
 
 `dqn`/`qrdqn` retrained at `3e-4` (matching PPO/A2C) on `starpilot` (the largest gap game), `5 seeds`, identical protocol. Data in `results/lr_sensitivity_results.json`:
@@ -93,3 +119,5 @@ To isolate these factors, we executed an action-repeat parameter sweep across $k
 | `dqn` | 0.65±0.37 | 0.66±0.44 | **+0.01 (identical)** | `ppo 2.29` / `a2c 2.38` |
 | `qrdqn` | 1.04±0.26 | 1.25±0.37 | +0.21 (within noise) | idem |
 > **Verdict:** Tripling the learning rate of value-based methods **does not alter the conclusion**. `DQN` remains virtually identical (`0.65→0.66`); `QR-DQN` gains `+0.21`, which falls within seed standard error (`SE` of the difference `≈0.20` with `n=5`) — a minor, non-significant trend. Both remain `~2×` below PPO/A2C (`2.29/2.38`). The fairness limitation raised in section 12 is thus **empirically resolved**: the policy-vs-value gap at `100k` is not an artifact of learning rate selection (at least in `starpilot`, the evaluated environment).
+
+**Floor check (added 03/12/2026).** Against the random policy's 1.55, `dqn` at `3e-4` is still below (−0.88 [−1.47, −0.30]) and `qrdqn` at `3e-4` is still not distinguishable (−0.30 [−0.83, 0.24]): the learning rate does not change that neither value-based arm learned this game.
