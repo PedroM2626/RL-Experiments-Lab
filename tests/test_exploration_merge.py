@@ -15,7 +15,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from analysis.merge_exploration_remeasure import load_runs, verify_bonus_fired
+from analysis.merge_exploration_remeasure import build_superseded, load_runs, verify_bonus_fired
 
 SEEDS = (42, 43, 44, 45, 46)
 CONFIGS = [f"{g}_{a}" for g in ("maze", "heist") for a in ("ppo", "icm", "rnd", "ngu")]
@@ -140,6 +140,40 @@ def test_scaled_bonus_cell_is_refused_by_the_unnormalized_tables():
 def test_same_cell_passes_when_it_is_actually_the_unnormalized_arm():
     """The guard keys on the normalization flag, not on the field merely being present."""
     verify_bonus_fired(_scaled_cell(normalized=False))
+
+
+def test_superseded_preserves_prefixed_archive_when_eval100_is_already_remeasured():
+    """Re-running the merge after `--apply` must not overwrite `superseded` with new values."""
+    old_scorecard = {k: {"mean": 1.0} for k in CONFIGS}
+    archived_e100 = {"maze_ppo_seed42": {"stoch_unseen": 2.4}}
+    remeasured_e100 = {
+        "maze_ppo_seed42": {"stoch_unseen": 1.8, "remeasured": "23/09/2026"},
+        "starpilot_classic_seed42": {"stoch_unseen": 3.0},
+    }
+    sup = build_superseded(
+        old_scorecard,
+        remeasured_e100,
+        existing_payload={"superseded": {"eval100_per_model": archived_e100}},
+    )
+    assert sup["eval100_per_model"] == archived_e100
+
+
+def test_superseded_refuses_when_eval100_is_remeasured_and_no_clean_archive_exists(capsys):
+    old_scorecard = {k: {"mean": 1.0} for k in CONFIGS}
+    remeasured_e100 = {"maze_ppo_seed42": {"stoch_unseen": 1.8, "remeasured": "23/09/2026"}}
+    with pytest.raises(SystemExit) as exc:
+        build_superseded(old_scorecard, remeasured_e100, existing_payload=None)
+    assert exc.value.code == 1
+    assert "refusing to overwrite" in capsys.readouterr().out
+
+
+def test_committed_exploration_remeasure_superseded_is_not_contaminated():
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(repo, "results", "exploration_remeasure.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    sup_e100 = data["superseded"]["eval100_per_model"]
+    assert len(sup_e100) == 40
+    assert not any(v.get("remeasured") for v in sup_e100.values())
 
 
 if __name__ == "__main__":

@@ -107,6 +107,38 @@ def stats_of(vals):
             "ci95": [round(m - half, 3), round(m + half, 3)]}
 
 
+def _has_remeasured(entries):
+    return any(isinstance(v, dict) and v.get("remeasured") for v in entries.values())
+
+
+def build_superseded(old_scorecard, eval100, existing_payload=None):
+    """Archive the pre-fix values without letting a re-run overwrite them with remeasured ones.
+
+    Once `--apply` has updated `eval100_results.json`, its maze/heist rows carry a `"remeasured"`
+    tag and no longer hold the pre-fix measurements. Re-running this script must preserve the
+    already-archived `superseded.eval100_per_model` block rather than replacing it with the new
+    values; if no clean archive exists, refuse rather than silently corrupting the record.
+    """
+    existing_sup = (existing_payload or {}).get("superseded") or {}
+    superseded = {
+        "scorecard_10eps": {k: old_scorecard.get(k) for k in CONFIGS},
+    }
+    eval100_mh = {k: eval100[k] for k in eval100 if k.split("_")[0] in ("maze", "heist")}
+    existing_e100 = existing_sup.get("eval100_per_model") or {}
+
+    if _has_remeasured(eval100_mh):
+        if existing_e100 and not _has_remeasured(existing_e100):
+            superseded["eval100_per_model"] = existing_e100
+        else:
+            print("ERROR: results/eval100_results.json already contains remeasured maze/heist "
+                  "entries and no clean archived 'superseded.eval100_per_model' block was found; "
+                  "refusing to overwrite the superseded record with remeasured values.")
+            sys.exit(1)
+    else:
+        superseded["eval100_per_model"] = eval100_mh
+    return superseded
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--apply", action="store_true",
@@ -132,7 +164,14 @@ def main():
     else:
         print(f"NOTE: no 100-eps re-measurement at {args.eval100}; the 10-eps columns still stand")
 
-    per_seed, summary, superseded = {}, {}, {}
+    existing_payload = None
+    for candidate in (args.out, os.path.join(RESULTS, "exploration_remeasure.json")):
+        if os.path.exists(candidate):
+            with open(candidate, encoding="utf-8") as f:
+                existing_payload = json.load(f)
+            break
+
+    per_seed, summary = {}, {}
     for k in CONFIGS:
         got = cells.get(k, {})
         seeds = sorted(got)
@@ -143,9 +182,7 @@ def main():
                                   "bonus": got[s].get("bonus")} for s in seeds]}
         if len(seeds) >= 2:
             summary[k] = stats_of([got[s]["mean_reward"] for s in seeds])
-        superseded.setdefault("scorecard_10eps", {})[k] = old_scorecard.get(k)
-    for k in [x for x in eval100 if x.split("_")[0] in ("maze", "heist")]:
-        superseded.setdefault("eval100_per_model", {})[k] = eval100[k]
+    superseded = build_superseded(old_scorecard, eval100, existing_payload=existing_payload)
 
     # 100-eps aggregation per config, and the comparison against the measured random anchor
     eval100_by_config = {}

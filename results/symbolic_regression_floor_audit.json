@@ -1,0 +1,655 @@
+{
+  "P1_per_game": {
+    "above_excess": {
+      "bossfight": {
+        "budgets": [
+          507904
+        ],
+        "rows": 10,
+        "skipped": "10 rows over 1 budgets"
+      },
+      "dodgeball": {
+        "budgets": [
+          106496,
+          253952,
+          507904
+        ],
+        "intercept": -1.2601,
+        "mae": 0.2177,
+        "r2": -0.0382,
+        "rmse": 0.2788,
+        "rows": 145,
+        "slope_per_decade": 0.3863
+      },
+      "heist": {
+        "budgets": [],
+        "rows": 0,
+        "skipped": "0 rows over 0 budgets"
+      },
+      "starpilot": {
+        "budgets": [
+          106496,
+          253952,
+          507904
+        ],
+        "intercept": -2.7273,
+        "mae": 0.2386,
+        "r2": 0.1505,
+        "rmse": 0.2968,
+        "rows": 145,
+        "slope_per_decade": 0.7228
+      }
+    },
+    "above_raw": {
+      "bossfight": {
+        "budgets": [
+          507904
+        ],
+        "rows": 10,
+        "skipped": "10 rows over 1 budgets"
+      },
+      "dodgeball": {
+        "budgets": [
+          106496,
+          253952,
+          507904
+        ],
+        "intercept": -0.7681,
+        "mae": 0.2112,
+        "r2": -0.0193,
+        "rmse": 0.2714,
+        "rows": 145,
+        "slope_per_decade": 0.3863
+      },
+      "heist": {
+        "budgets": [],
+        "rows": 0,
+        "skipped": "0 rows over 0 budgets"
+      },
+      "starpilot": {
+        "budgets": [
+          106496,
+          253952,
+          507904
+        ],
+        "intercept": -1.1653,
+        "mae": 0.25,
+        "r2": 0.1023,
+        "rmse": 0.3159,
+        "rows": 145,
+        "slope_per_decade": 0.7228
+      }
+    },
+    "all_excess": {
+      "bossfight": {
+        "budgets": [
+          100000,
+          106496,
+          507904
+        ],
+        "intercept": -0.526,
+        "mae": 0.0712,
+        "r2": -0.0412,
+        "rmse": 0.101,
+        "rows": 235,
+        "slope_per_decade": 0.1082
+      },
+      "dodgeball": {
+        "budgets": [
+          100000,
+          106496,
+          253952,
+          507904
+        ],
+        "intercept": 0.0209,
+        "mae": 0.2605,
+        "r2": -0.0409,
+        "rmse": 0.3487,
+        "rows": 160,
+        "slope_per_decade": 0.1214
+      },
+      "heist": {
+        "budgets": [
+          106496,
+          507904
+        ],
+        "intercept": -3.8861,
+        "mae": 0.5192,
+        "r2": -0.0207,
+        "rmse": 0.6395,
+        "rows": 120,
+        "slope_per_decade": 0.6022
+      },
+      "starpilot": {
+        "budgets": [
+          100000,
+          106496,
+          253952,
+          507904
+        ],
+        "intercept": -5.0919,
+        "mae": 0.3764,
+        "r2": 0.1222,
+        "rmse": 0.5282,
+        "rows": 170,
+        "slope_per_decade": 1.1551
+      }
+    },
+    "all_raw": {
+      "bossfight": {
+        "budgets": [
+          100000,
+          106496,
+          507904
+        ],
+        "intercept": -0.3503,
+        "mae": 0.0645,
+        "r2": 0.0316,
+        "rmse": 0.0869,
+        "rows": 235,
+        "slope_per_decade": 0.0792
+      },
+      "dodgeball": {
+        "budgets": [
+          100000,
+          106496,
+          253952,
+          507904
+        ],
+        "intercept": 0.5129,
+        "mae": 0.2577,
+        "r2": -0.0405,
+        "rmse": 0.3485,
+        "rows": 160,
+        "slope_per_decade": 0.1214
+      },
+      "heist": {
+        "budgets": [
+          106496,
+          507904
+        ],
+        "intercept": 8.1777,
+        "mae": 0.4684,
+        "r2": 0.2548,
+        "rmse": 0.5882,
+        "rows": 120,
+        "slope_per_decade": -1.137
+      },
+      "starpilot": {
+        "budgets": [
+          100000,
+          106496,
+          253952,
+          507904
+        ],
+        "intercept": -3.5299,
+        "mae": 0.3894,
+        "r2": 0.1043,
+        "rmse": 0.5407,
+        "rows": 170,
+        "slope_per_decade": 1.1551
+      }
+    }
+  },
+  "P1_pooled": {
+    "above_only_excess": {
+      "linear_protocol": {
+        "mae": 0.323,
+        "r2": 0.0687,
+        "rmse": 0.4479
+      },
+      "linear_protocol_coefs": {
+        "hard": -0.3715,
+        "intercept": 1.4433,
+        "log10N": -0.1079,
+        "memory": -0.2943
+      },
+      "linear_protocol_game": {
+        "mae": 0.2463,
+        "r2": 0.5382,
+        "rmse": 0.3154
+      },
+      "rf_protocol": {
+        "mae": 0.259,
+        "r2": 0.5002,
+        "rmse": 0.3281
+      },
+      "rf_protocol_game": {
+        "mae": 0.2418,
+        "r2": 0.5502,
+        "rmse": 0.3113
+      },
+      "rows": 335,
+      "target": "excess"
+    },
+    "above_only_raw": {
+      "linear_protocol": {
+        "mae": 0.7988,
+        "r2": 0.3201,
+        "rmse": 1.0445
+      },
+      "linear_protocol_coefs": {
+        "hard": -4.2825,
+        "intercept": 6.4961,
+        "log10N": -0.8728,
+        "memory": 2.9382
+      },
+      "linear_protocol_game": {
+        "mae": 0.2673,
+        "r2": 0.9175,
+        "rmse": 0.3638
+      },
+      "rf_protocol": {
+        "mae": 0.6738,
+        "r2": 0.5928,
+        "rmse": 0.8084
+      },
+      "rf_protocol_game": {
+        "mae": 0.2637,
+        "r2": 0.9184,
+        "rmse": 0.362
+      },
+      "rows": 335,
+      "target": "ret"
+    },
+    "all_825_excess": {
+      "linear_protocol": {
+        "mae": 0.4985,
+        "r2": 0.1841,
+        "rmse": 0.6713
+      },
+      "linear_protocol_coefs": {
+        "hard": -0.3823,
+        "intercept": -1.797,
+        "log10N": 0.451,
+        "memory": -0.6795
+      },
+      "linear_protocol_game": {
+        "mae": 0.3251,
+        "r2": 0.5509,
+        "rmse": 0.498
+      },
+      "rf_protocol": {
+        "mae": 0.4406,
+        "r2": 0.3502,
+        "rmse": 0.5991
+      },
+      "rf_protocol_game": {
+        "mae": 0.2949,
+        "r2": 0.6279,
+        "rmse": 0.4533
+      },
+      "rows": 825,
+      "target": "excess"
+    },
+    "all_825_raw": {
+      "linear_protocol": {
+        "mae": 1.0023,
+        "r2": 0.3035,
+        "rmse": 1.2794
+      },
+      "linear_protocol_coefs": {
+        "hard": -1.7006,
+        "intercept": 5.5946,
+        "log10N": -0.7735,
+        "memory": 1.5865
+      },
+      "linear_protocol_game": {
+        "mae": 0.3432,
+        "r2": 0.8869,
+        "rmse": 0.5155
+      },
+      "rf_protocol": {
+        "mae": 0.9023,
+        "r2": 0.4434,
+        "rmse": 1.1437
+      },
+      "rf_protocol_game": {
+        "mae": 0.2802,
+        "r2": 0.9121,
+        "rmse": 0.4546
+      },
+      "rows": 825,
+      "target": "ret"
+    }
+  },
+  "P2_strata_split": {
+    "by_stratum": {
+      "bossfight|hard|106496": {
+        "acc_k1_j1": 0.15,
+        "acc_k4_j1": 0.1273,
+        "chance": 0.1667,
+        "ci95_k4_j1": [
+          0.063,
+          0.2402
+        ],
+        "configurations": 11,
+        "families": 6,
+        "rows": 55,
+        "rows_above_random": 0,
+        "status": "at_random_floor"
+      },
+      "bossfight|main|106496": {
+        "acc_k1_j1": 0.0906,
+        "acc_k4_j1": 0.1375,
+        "chance": 0.1111,
+        "ci95_k4_j1": [
+          0.0785,
+          0.2297
+        ],
+        "configurations": 16,
+        "families": 9,
+        "rows": 80,
+        "rows_above_random": 0,
+        "status": "at_random_floor"
+      },
+      "dodgeball|main|106496": {
+        "acc_k1_j1": 0.1344,
+        "acc_k4_j1": 0.1375,
+        "chance": 0.1111,
+        "ci95_k4_j1": [
+          0.0785,
+          0.2297
+        ],
+        "configurations": 16,
+        "families": 9,
+        "rows": 80,
+        "rows_above_random": 80,
+        "status": "learned"
+      },
+      "starpilot|main|106496": {
+        "acc_k1_j1": 0.1125,
+        "acc_k4_j1": 0.1125,
+        "chance": 0.1111,
+        "ci95_k4_j1": [
+          0.0603,
+          0.2002
+        ],
+        "configurations": 16,
+        "families": 9,
+        "rows": 80,
+        "rows_above_random": 80,
+        "status": "learned"
+      }
+    },
+    "floor_strata": [
+      "bossfight|hard|106496",
+      "bossfight|main|106496"
+    ],
+    "learned_strata": [
+      "dodgeball|main|106496",
+      "starpilot|main|106496"
+    ],
+    "pooled_floor_j1": {
+      "k=1": {
+        "accuracy": 0.1148,
+        "ci95": [
+          0.0906,
+          0.1445
+        ],
+        "hits": 62,
+        "n": 540
+      },
+      "k=2": {
+        "accuracy": 0.1481,
+        "ci95": [
+          0.1253,
+          0.1743
+        ],
+        "hits": 120,
+        "n": 810
+      },
+      "k=3": {
+        "accuracy": 0.1259,
+        "ci95": [
+          0.1006,
+          0.1566
+        ],
+        "hits": 68,
+        "n": 540
+      },
+      "k=4": {
+        "accuracy": 0.1333,
+        "ci95": [
+          0.086,
+          0.2009
+        ],
+        "hits": 18,
+        "n": 135
+      }
+    },
+    "pooled_learned_j1": {
+      "k=1": {
+        "accuracy": 0.1234,
+        "ci95": [
+          0.1002,
+          0.1512
+        ],
+        "hits": 79,
+        "n": 640
+      },
+      "k=2": {
+        "accuracy": 0.1208,
+        "ci95": [
+          0.1017,
+          0.143
+        ],
+        "hits": 116,
+        "n": 960
+      },
+      "k=3": {
+        "accuracy": 0.1516,
+        "ci95": [
+          0.1259,
+          0.1814
+        ],
+        "hits": 97,
+        "n": 640
+      },
+      "k=4": {
+        "accuracy": 0.125,
+        "ci95": [
+          0.0824,
+          0.1852
+        ],
+        "hits": 20,
+        "n": 160
+      }
+    }
+  },
+  "P3_above_only": {
+    "bossfight": {
+      "skipped": "needs >=3 distinct budgets"
+    },
+    "coinrun": {
+      "skipped": "needs >=3 distinct budgets"
+    },
+    "dodgeball": {
+      "budget_implied_by_the_law": 12992869,
+      "budget_of_the_cell_that_achieved_it": 253952,
+      "budgets_available": [
+        106496,
+        253952,
+        507904
+      ],
+      "identifiable": false,
+      "implied_within_measured_support": false,
+      "measured_budget_span": 4.77,
+      "ratio_implied_over_actual": 51.163,
+      "target_return": 1.98
+    },
+    "maze": {
+      "skipped": "needs >=3 distinct budgets"
+    },
+    "starpilot": {
+      "budget_implied_by_the_law": 5384578,
+      "budget_of_the_cell_that_achieved_it": 507904,
+      "budgets_available": [
+        106496,
+        253952,
+        507904
+      ],
+      "identifiable": false,
+      "implied_within_measured_support": false,
+      "measured_budget_span": 4.77,
+      "ratio_implied_over_actual": 10.602,
+      "target_return": 3.7
+    }
+  },
+  "_provenance": {
+    "inputs": [
+      "jax_port/artifacts/cells_summary.json",
+      "jax_port/artifacts/random_floor_port.json",
+      "jax_port/artifacts/memory_exploration_grid.json"
+    ],
+    "produced_by": "analysis/audit_symbolic_regression_floor.py",
+    "rule": "paired-by-seed 95% t-interval of (arm - random), uncorrected, matching results/random_floor_audit.json and memory_exploration_grid.json"
+  },
+  "coverage": {
+    "above_fraction": 0.4061,
+    "by_game": {
+      "bossfight": {
+        "above": 10,
+        "at": 225,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 235
+      },
+      "coinrun": {
+        "above": 15,
+        "at": 5,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 20
+      },
+      "dodgeball": {
+        "above": 145,
+        "at": 15,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 160
+      },
+      "heist": {
+        "above": 0,
+        "at": 60,
+        "below": 60,
+        "one_seed": 0,
+        "rows": 120
+      },
+      "jumper": {
+        "above": 0,
+        "at": 45,
+        "below": 5,
+        "one_seed": 0,
+        "rows": 50
+      },
+      "maze": {
+        "above": 20,
+        "at": 45,
+        "below": 5,
+        "one_seed": 0,
+        "rows": 70
+      },
+      "starpilot": {
+        "above": 145,
+        "at": 25,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 170
+      }
+    },
+    "by_suite": {
+      "algo": {
+        "above": 20,
+        "at": 50,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 70
+      },
+      "aux": {
+        "above": 25,
+        "at": 20,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 45
+      },
+      "budget": {
+        "above": 55,
+        "at": 5,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 60
+      },
+      "exploration": {
+        "above": 5,
+        "at": 20,
+        "below": 15,
+        "one_seed": 0,
+        "rows": 40
+      },
+      "gnn": {
+        "above": 10,
+        "at": 5,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 15
+      },
+      "hard": {
+        "above": 0,
+        "at": 55,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 55
+      },
+      "main": {
+        "above": 160,
+        "at": 80,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 240
+      },
+      "pilot": {
+        "above": 15,
+        "at": 5,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 20
+      },
+      "spr": {
+        "above": 20,
+        "at": 10,
+        "below": 0,
+        "one_seed": 0,
+        "rows": 30
+      },
+      "temporal": {
+        "above": 15,
+        "at": 110,
+        "below": 25,
+        "one_seed": 0,
+        "rows": 150
+      },
+      "temporal_hard": {
+        "above": 10,
+        "at": 60,
+        "below": 30,
+        "one_seed": 0,
+        "rows": 100
+      }
+    },
+    "groups_by_verdict": {
+      "above": 67,
+      "at": 84,
+      "below": 14,
+      "one_seed": 0
+    },
+    "rows_by_verdict": {
+      "above": 335,
+      "at": 420,
+      "below": 70,
+      "one_seed": 0
+    },
+    "total_groups": 165,
+    "total_rows": 825
+  }
+}
