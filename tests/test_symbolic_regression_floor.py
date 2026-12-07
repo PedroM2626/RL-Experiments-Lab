@@ -16,8 +16,30 @@ def artifact():
         return json.load(f)
 
 
+def _assert_close(got, expected, tol=5e-3, path=""):
+    assert type(got) is type(expected), f"{path}: {type(got)} != {type(expected)}"
+    if isinstance(got, dict):
+        assert set(got) == set(expected), f"{path}: keys differ"
+        for k in got:
+            _assert_close(got[k], expected[k], tol=tol, path=f"{path}.{k}")
+    elif isinstance(got, list):
+        assert len(got) == len(expected), f"{path}: len differs"
+        for i, (a, b) in enumerate(zip(got, expected)):
+            _assert_close(a, b, tol=tol, path=f"{path}[{i}]")
+    elif isinstance(got, float):
+        assert got == pytest.approx(expected, abs=tol), f"{path}: {got} != {expected}"
+    else:
+        assert got == expected, f"{path}: {got!r} != {expected!r}"
+
+
 def test_committed_artifact_matches_rebuild(artifact):
-    assert AUDIT.build() == artifact
+    rebuilt = AUDIT.build()
+    for exact_key in ("_provenance", "coverage", "P2_strata_split", "P3_above_only"):
+        assert rebuilt[exact_key] == artifact[exact_key], exact_key
+    # LinearRegression on rank-deficient design matrices (all 7 game dummies + intercept,
+    # or collinear hard/log10N on heist) can vary by ~1e-3 across Windows/Linux LAPACK backends.
+    for approx_key in ("P1_pooled", "P1_per_game"):
+        _assert_close(rebuilt[approx_key], artifact[approx_key], tol=5e-3, path=approx_key)
 
 
 def test_coverage_counts_match_section_21_10(artifact):
