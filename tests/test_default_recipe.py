@@ -21,14 +21,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Procgen producers on the shared recipe. Excluded on purpose: compare_fast.py (CartPole,
 # not Procgen -- the cross-game response has no meaning there), compare_offline_rl.py (no
-# online rollout), compare_hrl_learned.py (its own two-level trainer and response analogue).
+# online rollout), compare_offline_rl_responsive.py (trains its teacher directly at 16x256
+# with attach_response and measures cross-game TV on every offline model),
+# compare_hrl_learned.py (its own two-level trainer and response analogue).
 PRODUCERS = [
     "compare_action_repeat.py", "compare_algo_families.py", "compare_augment_contrastive.py",
     "compare_bossfight_hard.py", "compare_budget_scaling.py", "compare_combined.py",
     "compare_hrl.py", "compare_maze_heist.py", "compare_new_archs.py", "compare_procgen.py",
     "compare_suite.py", "compare_suite_retrain.py", "compare_world_models.py",
 ]
-EXCLUDED = {"compare_fast.py", "compare_offline_rl.py", "compare_hrl_learned.py"}
+EXCLUDED = {
+    "compare_fast.py", "compare_offline_rl.py", "compare_offline_rl_responsive.py",
+    "compare_hrl_learned.py",
+}
 
 
 def _parse(*argv):
