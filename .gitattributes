@@ -20,3 +20,4 @@
 *.pt   binary
 *.pth  binary
 *.pkl  binary
+*.pdf  binary

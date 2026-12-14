@@ -1,5 +1,9 @@
 # Systematic Benchmark of Visual Architectures, World Models, and Exploration in Procgen — A Study with 5 Seeds, 5 Games, and 100k Steps
 
+**Scientific release v1.1.0** · [Technical report (PDF)](paper/main.pdf) · [Replication guide](docs/publication.md) · [Release assets](https://github.com/PedroM2626/RL-Experiments-Lab/releases/tag/v1.1.0)
+
+Run `python -m reporting.reproduce` from this directory to rebuild all five report tables from archived evidence with the Python standard library.
+
 **Python 3.10.11 + Procgen 0.10.7 + Stable-Baselines3 2.9.0 + PyTorch 2.5.1+cu121 (RTX 4070) — `py -3.10` (Python 3.10.11)**
 
 > **Abstract.** Systematic evaluation of **16 architectures** across **6 families** (`CNN` vs `Attention` vs `World Models` vs `Augment` vs `New Archs` vs `Exploration`) with **5 seeds** (`42-46`), **5 games** (`bossfight`, `starpilot`, `dodgeball`, `maze`, `heist` + `coinrun` control), and **two difficulty settings** (`easy 200` / `hard 200` / `eval 0`) in `Procgen` (`~120–170` env steps/s on `cuda` in the original single-env runs, `570` in the isolated paired benchmark of §15.3). The SB3 study uses `frame_stack=1` (`3×64×64` `CHW` `uint8`) and `PPO` (`lr 3e-4`, `n_steps 256` per env, `batch 64`, `n_epochs 3`, `γ 0.99`, `λ 0.95`, `clip 0.2`; one env in the published recipe, `16` in the responsive recipe of §5), and `tensorboard` for training monitoring. Evaluation initially used `10 episodes` and was systematically hardened throughout the study up to the definitive protocol: **`100 eps` stochastic + deterministic on unseen levels (`seed+1000`)** — sections 3.10→3.12.

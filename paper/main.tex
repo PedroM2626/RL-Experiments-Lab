@@ -4,41 +4,67 @@
 \usepackage[margin=2.2cm]{geometry}
 \usepackage{booktabs}
 \usepackage{amsmath,amssymb}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{14,66,84}
+\usepackage{sectsty}
+\sectionfont{\color{ink}\large}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.08}
 \usepackage{microtype}
 
-\title{Observation-Conditioning Collapse, Random-Policy Floors, and Architectural Identification in Low-Budget Procgen Reinforcement Learning}
-\author{Pedro Morato Lahoz \\ \texttt{github.com/PedroM2626/RL-Experiments-Lab}}
-\date{December 14, 2026}
-
 \begin{document}
-\maketitle
+{\color{ink}\small\bfseries PROCGEN \quad / \quad TECHNICAL REPORT \hfill v1.1.0 \quad December 14, 2026}
+\par\medskip
+{\color{ink}\LARGE\bfseries\raggedright Observation-Conditioning Collapse, Random-Policy Floors, and Architectural Identification in Low-Budget Procgen Reinforcement Learning\par}
+\medskip
+Pedro Morato Lahoz \hfill \url{https://github.com/PedroM2626/RL-Experiments-Lab}
 
-\begin{abstract}
-We synthesize a multi-stack (PyTorch/SB3 and JAX/Flax) empirical audit of visual architectures,
-world-model auxiliaries, exploration bonuses, recurrent memory, multi-agent RL, offline RL, and
-symbolic-regression system identification in Procgen at low data budgets (100k--1.25M steps).
-Three methodological findings dominate architectural rankings at this regime:
-(1)~single-stream PPO rollouts induce absorbing observation-conditioning collapse across 47/48
-audited cells, whereas widening per-update level coverage ($16 \times 256$) separates front ends
-by cross-game total variation (TV) rather than return;
-(2)~pairing every return table against a same-protocol uniform-random policy retracts multiple
-published conclusions and reveals that only 335/825
-(40.6\%) of the 825 symbolic-regression cells exceed random; and
-(3)~the log-linear budget law fitted to cross-game TV over 100k--500k extrapolates to 1.0M--1.25M
-steps with MAE 0.0623 (4/4 predictions inside
-the 5-seed 95\% CI). Finally, targeted ablations isolate initialization attenuation in cascaded S5
-layers, hidden-carry LayerNorm collapse in \texttt{miner}, and the role of responsive datasets in
-offline RL.
-\end{abstract}
+\section*{Abstract}
+A policy can earn rewards with little observable response to the screen. In a low-budget
+Procgen audit, 47 of 48 single-stream PPO runs showed weak conditioning. With 16 parallel
+environments, response varied across architectures. We examine three ways to interpret
+these differences. First, only 335 of 825
+rows in a separate JAX analysis belong to groups classified above a uniform-random baseline.
+Second, log-linear response fits extrapolated to four larger budgets with mean absolute
+error 0.0623. Third, a recurrent initialization change increased
+mean return on \texttt{miner}. A follow-up with five separately collected datasets
+measures how behavioral cloning varies under one fixed teacher.
 
+\section{Study design and measures}
+Procgen generates levels procedurally. Our PyTorch experiments use Stable-Baselines3
+PPO on RGB frames. The main comparison uses 16 environments, 256 steps per
+environment per update, three games and five training seeds per arm. The nominal
+100k budget is rounded to complete rollouts. Separate JAX/Flax experiments probe
+recurrent networks and the sensitivity of regression analyses to task difficulty.
+Section numbers prefixed with \S{} refer to the accompanying repository documentation.
+
+For action distributions $p_i$ on the initial frames of five games (maze, heist,
+bossfight, starpilot and dodgeball), we measure
+\[
+   T = \max_{i<j} \tfrac12 \sum_a |p_i(a)-p_j(a)|.
+\]
+We classify a policy as responsive when $T\geq 0.1$. The probe can detect variation
+between games even when actions within a game are insensitive to the state.
+For return comparisons we use undiscounted episode rewards and report the
+evaluation mode. Seed-level comparisons subtract the corresponding uniform-random
+mean before averaging. Intervals are nominal two-sided 95\% Student $t$ intervals
+over seeds where indicated.
+
+\section*{Reading the evidence}
+Tables 1--3 cover visual response, extrapolation and recurrent ablations.
+Tables 4--5 distinguish learner variation on one archived dataset from variation
+across fresh collections. The final section describes threats to validity and
+how to regenerate the tables from the archived data.
+
+\clearpage
 \section{Observation-Conditioning Scorecard}
-Under the responsive $16 \times 256$ recipe (240 cells: 16 arms $\times$ 3 games $\times$ 5 seeds
-at 100k steps), return does not track visual conditioning, whereas cross-game total variation
-(TV $\ge 0.1$ over the initial frames of five Procgen games) cleanly separates visual front ends
-(Table~\ref{tab:scorecard}). Opt-in diagnostic arms ($\dagger$) confirm that input scaling
+Across 16 arms, three games and five seeds at 100k steps, we observed 239 of
+240 planned runs. The fraction reaching the response threshold varied across visual front ends
+(Table~\ref{tab:scorecard}). Opt-in diagnostic arms ($\dagger$) test input scaling
 (\texttt{mlp\_scaled}), token-pipeline redesign (\texttt{vit\_tokens}), and bounded posterior
-log-variance (\texttt{vae\_clamped}) resolve the three mapped front-end defects.
+log-variance (\texttt{vae\_clamped}) as interventions. The VAE denominator excludes one failed run.
 
 \begin{table}[h]
 \centering
@@ -74,7 +100,7 @@ Architecture & Responsive cells & Cross-game TV mean \\
 \section{Random-Policy Floor Audit of Symbolic Regression (\S21.10)}
 Auditing all 825 JAX-port cells of \S21 against same-protocol uniform-random
 baselines shows that 335 rows (67/165
-arm-groups) beat random, 420 sit at random, and 70
+arm-groups) belong to above-random groups, 420 are inconclusive, and 70
 fall below it. On raw return, the pooled linear protocol coefficient on \texttt{memory} is
 +1.5865, but subtracting the random floor
 flips it to -0.6795
@@ -82,24 +108,26 @@ flips it to -0.6795
 $R^2 = 0.0687$). Likewise, \texttt{heist}'s
 apparent negative slope (-1.1370/decade, 0/120 rows
 above random) flips to +0.6022/decade on excess
-return, confirming it was the \texttt{easy}$\to$\texttt{hard} drop in the random floor.
-Restricting P2 to the two learned strata (\texttt{starpilot/main}, \texttt{dodgeball/main})
-still yields chance-level family identification (0.1234
+return, consistent with the \texttt{easy}$\to$\texttt{hard} drop in the random floor.
+Classifying architecture families from return profiles built with $k$ seeds per configuration in two strata (\texttt{starpilot/main}, \texttt{dodgeball/main})
+yields family identification accuracy (0.1234
 at $k=1$, 0.1250 at $k=4$ vs.\
 chance $0.1111$).
 
+\clearpage
 \section{Out-of-Support Validation of the Response Scaling Law (\S21.9--\S21.11)}
 Section~21.9 fitted $\text{TV}(N) = a + b \log_{10} N$ over 100k--500k steps and extrapolated
-the budget required to reach mean TV $0.5$. Testing 20 new 5-seed cells at
+the budget required to reach mean TV $0.5$. Testing 20 new runs (four conditions, five seeds each) at
 1.0M (\texttt{bossfight}) and 1.25M (\texttt{dodgeball}) steps yields MAE
-0.0623, with 4/4 arms deepening
-monotonically past 500k and 4/4 predictions landing inside the measured
+0.0623, with 4/4 mean responses increasing
+past 500k and 4/4 predictions landing inside the measured
 95\% CI (Table~\ref{tab:extrap}).
 
 \begin{table}[h]
 \centering
 \caption{Out-of-support validation of the \S21.9 log-linear response law (5 seeds per cell, $16\times 256$).}
 \label{tab:extrap}
+\small\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lllrrrrl}
 \toprule
 Arm & Game & Budget & TV@500k & Pred.\ TV & Meas.\ TV [95\% CI] & Error & In CI \\
@@ -113,62 +141,154 @@ Arm & Game & Budget & TV@500k & Pred.\ TV & Meas.\ TV [95\% CI] & Error & In CI 
 \end{table}
 
 \section{Recurrent Response Probe and \texttt{miner} Collapse (\S15.7.1)}
-Controlled 200k-step ablations in \texttt{memory} mode (3 seeds, 100 unseen episodes;
-Table~\ref{tab:memory}) separate three mechanisms: (1)~published \texttt{recurrent\_s5} suffers
-four-order-of-magnitude birth attenuation (\texttt{feature\_abs\_max} $= 5.0e-06$)
-from Flax's \texttt{normal(0.01)} initializer cascaded across two layers with $D_\text{skip}=0$,
-staying blind even after 16 warm-up steps; switching to \texttt{lecun\_normal} and $D_\text{skip}=1$
-(\texttt{recurrent\_s5\_scaled}) rescues \texttt{miner} from 1.01
-to 6.51; (2)~zero-carry probing
-underestimates healthy recurrent policies by $\sim 2$--$3\times$ relative to 16-step carry warm-up;
-and (3)~\texttt{regularized\_recurrent\_lstm}'s collapse in \texttt{miner} is caused solely by
-\texttt{LayerNorm} on $h_\text{new}$ (\texttt{ln\_only} $= 1.58$),
-not \texttt{AdamW} (\texttt{adamw\_only} $= 5.47$).
+We trained each arm for 200k steps in memory mode and evaluated it on
+100 unseen episodes per seed. Table~\ref{tab:memory} reports three-seed means
+and nominal 95\% intervals for return.
+
+\textbf{Initialization.} Two cascaded S5 layers initialized with
+\texttt{normal(0.01)} and $D_{\rm skip}=0$ produced very small initial features
+(maximum absolute value 5.0e-06).
+Switching to LeCun initialization and $D_{\rm skip}=1$ increased mean
+\texttt{miner} return from 1.01
+to 6.51. The
+two changes were tested together.
+
+\textbf{Probe timing.} After 16 random actions on \texttt{dodgeball}, mean
+LSTM response crossed the threshold that it fell below at initialization.
+This comparison changes both the observation and the hidden state.
+
+\textbf{Regularization.} Applying LayerNorm to the hidden carry with Adam
+reproduced the low mean return of the regularized LSTM on \texttt{miner}.
+AdamW alone yielded a mean near the original LSTM. These estimates are
+specific to this task and update budget.
 
 \begin{table}[h]
 \centering
-\caption{Recurrent probe warm-up (\texttt{tv0} vs.\ \texttt{tv16}) and \texttt{miner} memory ablations (200k steps, 3 seeds).}
+\caption{Return and response at reset and after 16 random actions. A dash indicates no warm-up probe.}
 \label{tab:memory}
+\small\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llrrr}
 \toprule
-Game & Arm & Eval unseen & \texttt{tv0} & \texttt{tv16} (random) \\
+Game & Arm & Return [95\% CI] & \texttt{tv0} & \texttt{tv16} (random) \\
 \midrule
-    \texttt{miner} & \texttt{classic} & 6.37 & 0.3761 & --- \\
-    \texttt{miner} & \texttt{recurrent\_lstm} & 5.43 & 0.1661 & 0.4414 \\
-    \texttt{miner} & \texttt{recurrent\_lstm\_adamw\_only} & 5.47 & 0.2128 & 0.4752 \\
-    \texttt{miner} & \texttt{recurrent\_lstm\_ln\_only} & 1.58 & 0.4578 & 0.5104 \\
-    \texttt{miner} & \texttt{regularized\_recurrent\_lstm} & 1.74 & 0.3663 & 0.5206 \\
-    \texttt{miner} & \texttt{recurrent\_s5} & 1.01 & 0.0091 & 0.0300 \\
-    \texttt{miner} & \texttt{recurrent\_s5\_scaled} & 6.51 & 0.1401 & 0.3330 \\
-    \texttt{dodgeball} & \texttt{recurrent\_s5} & 1.13 & 0.0005 & 0.0010 \\
-    \texttt{dodgeball} & \texttt{recurrent\_s5\_scaled} & 1.32 & 0.1429 & 0.3211 \\
-    \texttt{dodgeball} & \texttt{recurrent\_lstm} & 1.31 & 0.0890 & 0.2141 \\
+    \texttt{miner} & \texttt{classic} & 6.37 [1.68, 11.06] & 0.3761 & --- \\
+    \texttt{miner} & \texttt{recurrent\_lstm} & 5.43 [3.44, 7.41] & 0.1661 & 0.4414 \\
+    \texttt{miner} & \texttt{recurrent\_lstm\_adamw\_only} & 5.47 [3.76, 7.18] & 0.2128 & 0.4752 \\
+    \texttt{miner} & \texttt{recurrent\_lstm\_ln\_only} & 1.58 [0.82, 2.35] & 0.4578 & 0.5104 \\
+    \texttt{miner} & \texttt{regularized\_recurrent\_lstm} & 1.74 [1.03, 2.45] & 0.3663 & 0.5206 \\
+    \texttt{miner} & \texttt{recurrent\_s5} & 1.01 [0.68, 1.35] & 0.0091 & 0.0300 \\
+    \texttt{miner} & \texttt{recurrent\_s5\_scaled} & 6.51 [3.33, 9.69] & 0.1401 & 0.3330 \\
+    \texttt{dodgeball} & \texttt{recurrent\_s5} & 1.13 [0.93, 1.33] & 0.0005 & 0.0010 \\
+    \texttt{dodgeball} & \texttt{recurrent\_s5\_scaled} & 1.32 [0.84, 1.80] & 0.1429 & 0.3211 \\
+    \texttt{dodgeball} & \texttt{recurrent\_lstm} & 1.31 [1.02, 1.60] & 0.0890 & 0.2141 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Responsive, Floor-Audited Offline RL (\S6.3)}
-Replacing \S6.1's state-independent \texttt{bossfight} mixture with a 100k mixed dataset on
+\clearpage
+\section{Offline learning on one shared dataset (\S6.3)}
+We trained behavioral cloning (BC), implicit Q-learning (IQL), conservative Q-learning
+(CQL) and a Decision Transformer (DT) on the same 100k transitions from
 \texttt{starpilot} (70\% responsive $16\times 256$ PPO teacher at eval 3.35
-and TV 0.4615, 30\% uniform random; dataset mean
-2.75) shows that 11/12 offline runs clear TV $\ge 0.1$ and
-BC, IQL, and CQL beat the paired random floor on stochastic evaluation (Table~\ref{tab:offline}),
-while deterministic evaluation collapses every method back to random.
+and TV 0.4615, 30\% uniform random, dataset mean
+2.75). Eleven of twelve offline runs reached TV $\ge 0.1$ and
+BC, IQL and CQL have positive lower interval bounds in stochastic evaluation
+(Table~\ref{tab:offline}). All four deterministic difference intervals include zero.
+These data establish neither equivalence to random play nor a ranking of the methods.
 
 \begin{table}[h]
 \centering
 \caption{Offline RL on \texttt{starpilot} (3 seeds, 100 unseen episodes, paired against random floor).}
 \label{tab:offline}
-\begin{tabular}{lrlrrr}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrlrlrr}
 \toprule
-Method & Stoch & Stoch $-$ random [95\% CI] & Det & TV mean & Resp. \\
+Method & Stoch & Stoch $-$ random [95\% CI] & Det & Det $-$ random [95\% CI] & TV & Resp. \\
 \midrule
-    \texttt{DT} & 2.60 & +0.93 [-0.31, +2.16] & 1.97 & 0.3571 & 3/3 \\
-    \texttt{BC} & 2.58 & +0.90 [+0.56, +1.25] & 1.67 & 0.2243 & 3/3 \\
-    \texttt{IQL} & 2.44 & +0.77 [+0.08, +1.46] & 1.79 & 0.2640 & 3/3 \\
-    \texttt{CQL} & 2.01 & +0.33 [+0.06, +0.61] & 1.55 & 0.1125 & 2/3 \\
+    \texttt{DT} & 2.60 & +0.93 [-0.31, +2.16] & 1.97 & +0.30 [-0.19, +0.78] & 0.3571 & 3/3 \\
+    \texttt{BC} & 2.58 & +0.90 [+0.56, +1.25] & 1.67 & 0.00 [-0.32, +0.32] & 0.2243 & 3/3 \\
+    \texttt{IQL} & 2.44 & +0.77 [+0.08, +1.46] & 1.79 & +0.12 [-0.09, +0.32] & 0.2640 & 3/3 \\
+    \texttt{CQL} & 2.01 & +0.33 [+0.06, +0.61] & 1.55 & -0.12 [-0.41, +0.17] & 0.1125 & 2/3 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+The archived collector seeded NumPy and Torch but omitted the action-space seed.
+Its evaluation also reset a vectorized environment after automatic resets.
+The recorded results remain available for analysis. Their exact replay and
+episode-by-episode alignment with the baseline cannot be guaranteed.
+
+\section{Behavioral cloning across independent collections}
+We trained one PPO teacher for 200,704 environment steps
+(seed 42). Each collection used a separate environment and random stream with
+the same 70/30 teacher--uniform mixture and the same pool of 200 training levels.
+We fixed BC initialization and minibatch sampling (seed 42), trained for 3,000 updates
+per dataset and evaluated each policy stochastically for 100 episodes with seed 1042.
+The action space was seeded explicitly and the evaluator used automatic resets.
+
+\begin{table}[h]
+\centering
+\caption{Separately collected Starpilot datasets. Differences use one fixed random mean of 1.730.}
+\label{tab:independent}
+\begin{tabular}{rrrrr}
+\toprule
+Collection seed & Transitions & BC return & BC $-$ random & Cross-game TV \\
+\midrule
+    142 & 100,000 & 3.090 & +1.360 & 0.1997 \\
+    143 & 100,000 & 2.510 & +0.780 & 0.3048 \\
+    144 & 100,000 & 2.800 & +1.070 & 0.2445 \\
+    145 & 100,000 & 2.680 & +0.950 & 0.1682 \\
+    146 & 100,000 & 2.300 & +0.570 & 0.1762 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mean BC return was 2.676 (sample SD 0.298, range
+2.300--3.090). The unit of replication is a dataset.
+The five means share a teacher, evaluation seed and random comparator.
+Treating all 500 episodes as independent replicates would overstate precision.
+
+\clearpage
+\section{Limitations and threats to validity}
+\textbf{Measurement.} An initial-frame response can reflect background changes or game
+identity. The maximum over pairs depends on the selected games and the threshold.
+For CQL the probe uses a softmax over action values. Recurrent responses depend
+on warm-up duration and the policy used during warm-up. A low score alone cannot
+establish that observations are ignored throughout an episode.
+
+\textbf{Statistical uncertainty.} Most comparisons use three to five seeds. The reported
+intervals are unadjusted for multiple comparisons. Several hypotheses were developed
+after inspecting earlier runs. The four extrapolations cover two games and two
+architectures, and measured-mean intervals omit uncertainty in the fitted curve.
+Agreement with those intervals provides limited evidence about future tasks.
+
+\textbf{Protocol and selection.} Tables combine studies with distinct budgets,
+training stacks and level distributions. The floor audit assigns group verdicts
+to rows, so the rows are correlated. A failed VAE run reduces coverage.
+Online teacher performance and offline dataset returns use different policies and
+sampling schemes. Changing both game and data collection between offline studies
+precludes attributing their differences to the teacher alone.
+
+\textbf{External validity.} The five new collections test one game, one teacher and
+one learner configuration. They can share levels and trajectories. They estimate
+variation with collection seed, excluding variation across teacher
+training runs, learner initializations and test seeds. The fixed baseline is itself
+estimated. No equivalence margin or confirmatory significance test was specified.
+
+\section{Reproducibility}
+From the release root, run \texttt{python -m reporting.reproduce} with Python 3.10.
+This reconstructs the five CSV tables and verifies the manuscript against archived
+JSON. The release includes per-episode BC returns and transition hashes. Full
+transition buffers and teacher weights are regenerated by
+\texttt{python -m experiments.independent\_bc}. GPU libraries and hardware
+can affect training trajectories. See \texttt{docs/publication.md} for the environment,
+artifact map and commands.
+
+\section*{References}
+K. Cobbe, C. Hesse, J. Hilton and J. Schulman (2020).
+Leveraging Procedural Generation to Benchmark Reinforcement Learning. ICML.
+
+R. Agarwal, M. Schwarzer, P. S. Castro, A. Courville and M. G. Bellemare (2021).
+Deep Reinforcement Learning at the Edge of the Statistical Precipice. NeurIPS.
 
 \end{document}

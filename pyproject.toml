@@ -1,6 +1,6 @@
 [project]
 name = "mle-procgen-benchmark"
-version = "1.0.0"
+version = "1.1.0"
 description = "Systematic benchmark of visual architectures, world models and exploration in Procgen"
 readme = "README.md"
 requires-python = ">=3.10,<3.11"

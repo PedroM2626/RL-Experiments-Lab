@@ -3,18 +3,21 @@ message: "If you use this benchmark, please cite the software as follows."
 title: "Systematic Benchmark of Visual Architectures, World Models and Exploration in Procgen"
 type: software
 authors:
-  - name: "Pedro Morato Lahoz"
+  - family-names: "Morato Lahoz"
+    given-names: "Pedro"
 repository-code: "https://github.com/PedroM2626/RL-Experiments-Lab"
 license: MIT
-version: "1.0"
-date-released: "2026-12-07"
+version: "1.1.0"
+date-released: "2026-12-14"
 abstract: >-
   Five-seed, multi-game comparison of visual feature extractors, world-model
   auxiliaries, augmentations, exploration bonuses, hierarchical controllers,
   recurrent memory and MARL baselines in Procgen and SMAX across PyTorch/SB3
   and a JAX/Flax port, including a diagnostic arc on observation-conditioning
   collapse, cross-game response scorecards, random-policy floor audits,
-  RLiable aggregation, and symbolic-regression system identification.
+  RLiable aggregation, symbolic-regression system identification, and a
+  five-dataset behavioral cloning replication. Includes a technical report,
+  machine-readable results and a dependency-free table reconstruction command.
 keywords:
   - reinforcement-learning
   - procgen

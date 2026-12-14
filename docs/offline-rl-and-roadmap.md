@@ -108,6 +108,12 @@ Section 6.1 left an open item: its `bossfight` dataset came from a state-indepen
 | `IQL` (Implicit Q-Learning) | 2.44 [1.23, 3.66] | **+0.77 [0.08, 1.46]** | 1.79 [1.42, 2.16] | 0.2640 | **3/3** |
 | `CQL` (Conservative Q-Learning) | 2.01 [1.19, 2.83] | **+0.33 [0.06, 0.61]** | 1.55 [0.95, 2.15] | 0.1125 | 2/3 |
 
-1. **Offline learners do read the screen and beat random when given a responsive dataset.** `11/12` runs clear `TV ≥ 0.1`, and `BC`, `IQL`, and `CQL` all beat the paired random floor on stochastic evaluation (`DT` matches `BC`'s mean at `2.60` with wider seed variance: `3.12 / 2.42 / 2.26`).
-2. **Deterministic evaluation collapses every method back to the random floor:** none of the four paired `det − random` intervals excludes zero, replicating §3.10.
-3. **No offline method beats the online teacher (`3.35`) or the dataset mean (`2.75`),** and `BC`, `IQL` and `DT` remain within seed noise of one another while `CQL` trails in both return (`2.01`) and Q-softmax response (`0.1125`).
+1. **Stochastic evaluation.** Eleven of twelve policies reached the cross-game TV threshold. The unadjusted intervals for BC, IQL and CQL fall above zero. DT's interval includes zero.
+2. **Deterministic evaluation.** All four intervals include zero. Equivalence to random play was not tested.
+3. **Scope.** All four point estimates are below the teacher and collection means. Those comparisons use different sampling protocols. Three learner seeds on one dataset do not establish a ranking across datasets.
+
+### 6.4. Collection sensitivity
+
+The archived §6.1 and §6.3 collectors omitted a separate seed for the action space. Their vectorized evaluators reset after automatic resets. The historical JSON remains available for table reconstruction. New runs write to the ignored build directory by default, seed both sources of randomness and use the observation returned on termination by SB3. These fixes can change results.
+
+The [publication guide](publication.md) describes the five-dataset BC follow-up, including the fixed teacher, evaluation split and limits on inference.

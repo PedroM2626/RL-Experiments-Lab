@@ -126,3 +126,23 @@ def test_vector_evaluations_use_one_reset_and_correct_interval(monkeypatch):
     result = legacy.evaluate_offline_policy(Policy(), "bc", n_episodes=3, device="cpu")
     assert result["ci95"] == pytest.approx([-0.484, 4.484], abs=0.001)
     assert [e.resets for e in envs] == [1, 1, 1]
+
+
+def test_procgen_collection_replay():
+    """Exercise the actual Gym/Gymnasium boundary when Procgen is installed."""
+    pytest.importorskip("procgen")
+    import torch
+    from experiments.compare_offline_rl import collect_offline_dataset
+    from experiments.compare_offline_rl_responsive import collect_teacher_dataset
+
+    class FixedTeacher:
+        def predict(self, obs, deterministic):
+            return [0], None
+
+    def collect():
+        return (collect_offline_dataset("bossfight", 128, seed=42)[0],
+                collect_teacher_dataset(FixedTeacher(), "starpilot", 128, seed=42)[0])
+
+    for first, repeat in zip(collect(), collect()):
+        for field in ("obs", "actions", "next_obs", "rewards", "dones", "rtg", "timesteps"):
+            assert torch.equal(getattr(first, field), getattr(repeat, field)), field

@@ -67,3 +67,21 @@ jobs:
         # Cases whose environment is absent (procgen, jaxmarl) report SKIP; the
         # runner still fails the build on any real assertion error.
         run: python -m jax_port.tests.run_tests --ci
+
+  paper:
+    name: Rebuild tables and compile manuscript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: python -S -m reporting.reproduce
+      - name: Compile and resolve table references
+        working-directory: build/paper
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex
+          if grep -E 'undefined references|Overfull .[hv]box' main.log; then exit 1; fi
