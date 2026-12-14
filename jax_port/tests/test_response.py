@@ -24,10 +24,7 @@ def test_tv_max_pairwise():
 
 
 def test_cross_game_response_keys():
-    try:
-        import procgen  # noqa: F401
-    except ImportError as e:
-        raise ImportError(f"procgen missing: {e}")
+    import procgen  # noqa: F401
     import jax
     import jax.numpy as jnp
     from jax_port.backbones import BACKBONES

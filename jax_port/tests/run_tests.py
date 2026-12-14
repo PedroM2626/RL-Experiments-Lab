@@ -14,50 +14,65 @@ import argparse
 import importlib
 import traceback
 
+import numpy as np
+
 # (label, module, entry point, needs the port venv)
 CASES = [
     ("stats", "jax_port.tests.test_stats", "test_stats", False),
     ("parity", "jax_port.tests.test_parity", "test_env_parity", True),
     ("zoo", "jax_port.tests.test_zoo", "test_zoo", True),
     ("smoke", "jax_port.tests.test_smoke", "test_smoke_train", True),
-    ("temporal", "jax_port.tests.test_temporal", "run_all", True),
+    ("temporal", "jax_port.tests.test_temporal", "test_temporal_shapes", True),
+    ("stack", "jax_port.tests.test_temporal", "test_stack", True),
     ("exploration", "jax_port.tests.test_exploration", "run_all", True),
     ("marl", "jax_port.tests.test_marl", "run_all", True),
-    ("response", "jax_port.tests.test_response", "run_all", True),
+    ("tv", "jax_port.tests.test_response", "test_tv_max_pairwise", True),
+    ("response", "jax_port.tests.test_response", "test_cross_game_response_keys", True),
     ("hrl", "jax_port.tests.test_hrl", "run_all", True),
 ]
 
 
-def run_one(label, module_name, fn_name, needs_env, results):
+OPTIONAL = {"gym", "procgen", "jaxmarl", "jax", "flax", "optax"}
+
+
+def run_one(label, module_name, fn_name, needs_env, results, allowed_missing=OPTIONAL):
     try:
         module = importlib.import_module(module_name)
         out = getattr(module, fn_name)()
-    except ImportError as e:
-        if needs_env:
+    except ModuleNotFoundError as e:
+        # Only an absent top-level package may skip. Broken imports and missing
+        # project modules must fail even in a reduced CI environment.
+        if needs_env and e.name in allowed_missing and e.name in OPTIONAL:
             results.setdefault("skip", []).append(f"{label} ({e})")
-            print(f"[{label}] SKIP — dependency missing: {e}", flush=True)
+            print(f"[{label}] SKIP - dependency missing: {e}", flush=True)
             return
+        traceback.print_exc()
         results.setdefault("fail", []).append(f"{label}: {e}")
-        print(f"[{label}] FAIL — core test must not need optional deps", flush=True)
         return
     except Exception:
         traceback.print_exc()
         results.setdefault("fail", []).append(label)
         print(f"[{label}] FAIL", flush=True)
         return
-    if isinstance(out, dict):
-        for case, ok in out.items():
-            print(f"[{label}:{case}] {ok}", flush=True)
-        results.setdefault("pass", []).extend(f"{label}:{c}" for c in out)
-    else:
-        print(f"[{label}] {out}", flush=True)
-        results.setdefault("pass", []).append(label)
+    if isinstance(out, dict) and not out:
+        results.setdefault("fail", []).append(f"{label}: no cases")
+        return
+    cases = out.items() if isinstance(out, dict) else [(None, out)]
+    for case, value in cases:
+        name = label if case is None else f"{label}:{case}"
+        # Assertion-only functions return None. Zero mismatches is a valid metric.
+        failed = isinstance(value, (bool, np.bool_)) and not value
+        print(f"[{name}] {value}", flush=True)
+        results.setdefault("fail" if failed else "pass", []).append(name)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--list", action="store_true", help="print the registered cases and exit")
+    parser.add_argument("--strict", action="store_true", help="fail on missing dependencies")
+    parser.add_argument("--ci", action="store_true", help="allow only gym, procgen and jaxmarl skips")
     args = parser.parse_args()
+    allowed = set() if args.strict else ({"gym", "procgen", "jaxmarl"} if args.ci else OPTIONAL)
 
     if args.list:
         for label, module_name, fn_name, needs_env in CASES:
@@ -66,7 +81,7 @@ def main():
 
     results = {}
     for label, module_name, fn_name, needs_env in CASES:
-        run_one(label, module_name, fn_name, needs_env, results)
+        run_one(label, module_name, fn_name, needs_env, results, allowed)
 
     passed = results.get("pass", [])
     skipped = results.get("skip", [])
