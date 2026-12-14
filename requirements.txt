@@ -29,4 +29,5 @@ sb3-contrib==2.9.0
 # SymbolicRegressor.fit raises AttributeError instead of searching.
 gplearn==0.4.2
 scikit-learn==1.5.2
+scipy==1.15.3
 

@@ -11,7 +11,7 @@ Protocol:
 - Dataset: 100k offline transitions collected with mixed exploratory and trained policies
 - Models share the canonical NatureCNN visual feature encoder backbone
 - Evaluation: 20 stochastic evaluation episodes on unseen levels (num_levels=0, seed=1042)
-- Output: results/offline_rl_results.json
+- Output: build/offline_rl_results.json (historical results are preserved)
 """
 
 import argparse
@@ -26,6 +26,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from scipy.stats import t as student_t
 from torch.utils.data import DataLoader, Dataset
 
 from core.benchmark_lib import make_eval_env
@@ -71,6 +72,7 @@ def collect_offline_dataset(game="bossfight", n_steps=100000, seed=42) -> Tuple[
     torch.manual_seed(seed)
 
     env = make_procgen_env(game, num_levels=200, distribution_mode="easy", seed=seed, vector=False)
+    env.action_space.seed(seed)
     obs_res = env.reset()
     obs = obs_res[0] if isinstance(obs_res, tuple) else obs_res
     obs_shape = obs.shape
@@ -527,8 +529,8 @@ def evaluate_offline_policy(model, model_type: str, game="bossfight", seed=1042,
 
     model.eval()
     with torch.no_grad():
+        obs = env.reset()  # SB3 returns the next initial observation on done
         for ep in range(n_episodes):
-            obs = env.reset()
             done = False
             ep_ret = 0.0
             step_count = 0
@@ -557,7 +559,7 @@ def evaluate_offline_policy(model, model_type: str, game="bossfight", seed=1042,
 
                 next_obs, rew, done_arr, _ = env.step([act])
                 done = done_arr[0]
-                ep_ret += rew[0]
+                ep_ret += float(rew[0])
                 obs = next_obs
 
                 if model_type == "dt":
@@ -572,7 +574,7 @@ def evaluate_offline_policy(model, model_type: str, game="bossfight", seed=1042,
     env.close()
     mean_ret = float(np.mean(returns))
     std_ret = float(np.std(returns, ddof=1)) if len(returns) > 1 else 0.0
-    t_crit = 2.093  # df=19, 95%
+    t_crit = float(student_t.ppf(0.975, df=n_episodes - 1))
     half = t_crit * std_ret / math.sqrt(n_episodes) if len(returns) > 1 else 0.0
     return {
         "mean": round(mean_ret, 3),
@@ -589,8 +591,10 @@ def main():
     parser.add_argument("--dataset-steps", type=int, default=100000)
     parser.add_argument("--eval-eps", type=int, default=20)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--out", default="results/offline_rl_results.json")
+    parser.add_argument("--out", default="build/offline_rl_results.json")
     args = parser.parse_args()
+    if args.dataset_steps < 64 or args.steps < 1 or args.eval_eps < 2:
+        parser.error("Need at least 64 transitions, 1 update and 2 episodes")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Running Offline RL Benchmark on device: {device}")
@@ -599,6 +603,7 @@ def main():
 
     results = {
         "game": args.game,
+        "seed": args.seed, "updates": args.steps, "eval_episodes": args.eval_eps,
         "dataset_size": args.dataset_steps,
         "n_episodes_dataset": len(trajectories),
         "dataset_mean_return": round(float(np.mean([sum(t['rew']) for t in trajectories])), 3),
@@ -627,7 +632,7 @@ def main():
 
     # Print Summary Table
     print("\n" + "=" * 75)
-    print(f"OFFLINE RL BENCHMARK SUMMARY ({args.game.upper()}, 100k Steps Offline Dataset)")
+    print(f"OFFLINE RL BENCHMARK SUMMARY ({args.game.upper()}, {args.dataset_steps} Steps Offline Dataset)")
     print("=" * 75)
     print(f"{'Method':<25} {'Mean Return ± Std':<22} {'95% CI':<20}")
     print("-" * 75)
@@ -635,7 +640,7 @@ def main():
         print(f"{name.upper():<25} {data['mean']:.2f} ± {data['std']:.2f} {'[' + str(data['ci95'][0]) + ', ' + str(data['ci95'][1]) + ']':<20}")
     print("=" * 75)
 
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w") as f:
         json.dump(results, f, indent=2)
     print(f"Saved results to {args.out}")

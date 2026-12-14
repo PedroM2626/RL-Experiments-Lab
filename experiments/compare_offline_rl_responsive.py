@@ -42,7 +42,7 @@ from models.sb3_extractors import ClassicCNNExtractor
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAMES_PROBE = ("maze", "heist", "bossfight", "starpilot", "dodgeball")
-OUT = os.path.join(BASE, "results", "offline_rl_responsive.json")
+OUT = os.path.join(BASE, "build", "offline_rl_responsive.json")
 RF_SB3 = os.path.join(BASE, "results", "random_floor_sb3.json")
 
 
@@ -91,8 +91,8 @@ def train_teacher(game, timesteps, seed, device):
 def _eval_sb3(model, game, seed, n_episodes, deterministic):
     env = make_eval_env(game=game, num_levels=0, seed=seed, vector=False)
     rets = []
+    obs = env.reset()  # DummyVecEnv automatically resets after done
     for _ in range(n_episodes):
-        obs = env.reset()
         done, ep_r = False, 0.0
         while not done:
             act, _ = model.predict(obs, deterministic=deterministic)
@@ -110,6 +110,7 @@ def collect_teacher_dataset(teacher, game, n_steps=100000, seed=42, teacher_prob
     torch.manual_seed(seed)
 
     env = make_procgen_env(game, num_levels=200, distribution_mode="easy", seed=seed, vector=False)
+    env.action_space.seed(seed)
     obs_res = env.reset()
     obs = obs_res[0] if isinstance(obs_res, tuple) else obs_res
     obs_shape = obs.shape
@@ -166,7 +167,7 @@ def collect_teacher_dataset(teacher, game, n_steps=100000, seed=42, teacher_prob
     ep_returns = [sum(t["rew"]) for t in trajectories]
     ds = OfflineDataset(obs_buf, act_buf, rew_buf, next_obs_buf, done_buf, rtg_buf, time_buf)
     meta = {
-        "n_steps": n_steps,
+        "n_steps": n_steps, "seed": seed,
         "teacher_prob": teacher_prob,
         "n_episodes": len(ep_returns),
         "mean_episode_return": round(float(np.mean(ep_returns)), 3),
@@ -214,13 +215,13 @@ def cross_game_response_offline(model, model_type, device, probe_seed=1042, targ
     }
 
 
-def eval_offline(model, model_type, game, seed, n_episodes, device, deterministic, target_rtg=10.0):
+def eval_offline(model, model_type, game, seed, n_episodes, device, deterministic, target_rtg=10.0, *, return_episodes=False):
     env = make_eval_env(game=game, num_levels=0, seed=seed, vector=False)
     rets = []
     model.eval()
     with torch.no_grad():
+        obs = env.reset()  # DummyVecEnv automatically resets after done
         for _ in range(n_episodes):
-            obs = env.reset()
             done, ep_r, step_count = False, 0.0, 0
             if model_type == "dt":
                 rtg = float(target_rtg)
@@ -251,7 +252,21 @@ def eval_offline(model, model_type, game, seed, n_episodes, device, deterministi
                     h_t.append(min(step_count, 999))
             rets.append(ep_r)
     env.close()
+    if return_episodes:
+        return rets
     return round(float(np.mean(rets)), 3)
+
+
+def checked_floor(game, seeds, episodes):
+    with open(RF_SB3, encoding="utf-8") as f:
+        floor = json.load(f).get(f"{game}|easy", {})
+    if len(set(seeds)) != len(seeds) or len(seeds) < 2:
+        raise ValueError("Specify at least two distinct seeds without duplicates")
+    for seed in seeds:
+        available = len(floor.get(str(seed), []))
+        if not 1 <= episodes <= available:
+            raise ValueError(f"{game} seed {seed}: requested {episodes}, available {available}")
+    return floor
 
 
 def main():
@@ -264,7 +279,14 @@ def main():
     ap.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--dataset-seed", type=int, default=42)
     args = ap.parse_args()
+    if min(args.teacher_steps, args.grad_steps) < 1 or args.dataset_steps < 64:
+        ap.error("Positive training budgets and at least 64 transitions required")
+    try:
+        rf_sb3 = checked_floor(args.game, args.seeds, args.eval_eps)
+    except ValueError as exc:
+        ap.error(str(exc))
 
     device = torch.device(args.device if torch.cuda.is_available() else "cpu")
     print(f"=== Responsive Offline RL ({args.game}, device={device}) ===", flush=True)
@@ -272,12 +294,9 @@ def main():
     teacher, teacher_meta = train_teacher(args.game, args.teacher_steps, seed=42, device=device)
     print("Teacher:", json.dumps(teacher_meta), flush=True)
 
-    dataset, ds_meta = collect_teacher_dataset(teacher, args.game, n_steps=args.dataset_steps, seed=42)
+    dataset, ds_meta = collect_teacher_dataset(teacher, args.game, n_steps=args.dataset_steps, seed=args.dataset_seed)
     print("Dataset:", json.dumps(ds_meta), flush=True)
     target_rtg = max(5.0, float(ds_meta["p90_episode_return"]))
-
-    with open(RF_SB3, encoding="utf-8") as f:
-        rf_sb3 = json.load(f)[f"{args.game}|easy"]
 
     trainers = {
         "bc": lambda ds, dev: train_bc(ds, dev, steps=args.grad_steps),
@@ -335,7 +354,7 @@ def main():
     payload = {
         "_provenance": {
             "produced_by": "experiments/compare_offline_rl_responsive.py",
-            "protocol": f"{args.game} easy, 100k mixed dataset (70% 16x256 PPO teacher + 30% random), "
+            "protocol": f"{args.game} easy, {args.dataset_steps} mixed dataset (70% 16x256 PPO teacher + 30% random), "
                         f"{args.grad_steps} grad steps, {args.eval_eps} unseen eps (stoch+det), "
                         f"seeds {args.seeds}, paired against results/random_floor_sb3.json",
             "target_rtg_for_dt": target_rtg,
@@ -345,7 +364,7 @@ def main():
         "summary": summary,
         "per_seed": per_seed,
     }
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
     print(f"Wrote {args.out}", flush=True)
