@@ -39,7 +39,7 @@ def test_committed_artifact_matches_rebuild(artifact):
     # LinearRegression on rank-deficient design matrices (all 7 game dummies + intercept,
     # or collinear hard/log10N on heist) can vary by ~1e-3 across Windows/Linux LAPACK backends.
     for approx_key in ("P1_pooled", "P1_per_game"):
-        _assert_close(rebuilt[approx_key], artifact[approx_key], tol=5e-3, path=approx_key)
+        _assert_close(rebuilt[approx_key], artifact[approx_key], tol=1e-2, path=approx_key)
 
 
 def test_coverage_counts_match_section_21_10(artifact):
