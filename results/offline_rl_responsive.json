@@ -1,0 +1,448 @@
+{
+  "_provenance": {
+    "produced_by": "experiments/compare_offline_rl_responsive.py",
+    "protocol": "starpilot easy, 100k mixed dataset (70% 16x256 PPO teacher + 30% random), 3000 grad steps, 100 unseen eps (stoch+det), seeds [42, 43, 44], paired against results/random_floor_sb3.json",
+    "target_rtg_for_dt": 6.6
+  },
+  "teacher": {
+    "game": "starpilot",
+    "timesteps": 200000,
+    "recipe": "16x256",
+    "seed": 42,
+    "wall_s": 71.2,
+    "eval_100_stoch": 3.35,
+    "eval_100_det": 2.28,
+    "response": {
+      "games": [
+        "maze",
+        "heist",
+        "bossfight",
+        "starpilot",
+        "dodgeball"
+      ],
+      "observation": "image",
+      "max_pairwise_tv": 0.461457,
+      "feat_mean": 0.3685,
+      "feat_max": 10.485,
+      "distinct_argmax_across_games": 4,
+      "first_tanh_saturated_fraction": 0.1125,
+      "responsive": true
+    }
+  },
+  "dataset": {
+    "n_steps": 100000,
+    "teacher_prob": 0.7,
+    "n_episodes": 1065,
+    "mean_episode_return": 2.75,
+    "max_episode_return": 20.0,
+    "p90_episode_return": 6.6
+  },
+  "summary": {
+    "bc": {
+      "n_seeds": 3,
+      "stoch_mean": 2.5767,
+      "stoch_ci95": [
+        1.8044,
+        3.3489
+      ],
+      "det_mean": 1.6733,
+      "det_ci95": [
+        1.4232,
+        1.9234
+      ],
+      "vs_random_stoch": {
+        "mean": 0.9033,
+        "ci95": [
+          0.5552,
+          1.2514
+        ],
+        "n": 3,
+        "excludes_zero": true
+      },
+      "vs_random_det": {
+        "mean": -0.0,
+        "ci95": [
+          -0.323,
+          0.323
+        ],
+        "n": 3,
+        "excludes_zero": false
+      },
+      "tv_mean": 0.224279,
+      "responsive_seeds": 3
+    },
+    "iql": {
+      "n_seeds": 3,
+      "stoch_mean": 2.4433,
+      "stoch_ci95": [
+        1.2262,
+        3.6605
+      ],
+      "det_mean": 1.79,
+      "det_ci95": [
+        1.4173,
+        2.1627
+      ],
+      "vs_random_stoch": {
+        "mean": 0.77,
+        "ci95": [
+          0.0797,
+          1.4603
+        ],
+        "n": 3,
+        "excludes_zero": true
+      },
+      "vs_random_det": {
+        "mean": 0.1167,
+        "ci95": [
+          -0.0857,
+          0.319
+        ],
+        "n": 3,
+        "excludes_zero": false
+      },
+      "tv_mean": 0.264044,
+      "responsive_seeds": 3
+    },
+    "cql": {
+      "n_seeds": 3,
+      "stoch_mean": 2.0067,
+      "stoch_ci95": [
+        1.1867,
+        2.8266
+      ],
+      "det_mean": 1.5533,
+      "det_ci95": [
+        0.9523,
+        2.1544
+      ],
+      "vs_random_stoch": {
+        "mean": 0.3333,
+        "ci95": [
+          0.0608,
+          0.6059
+        ],
+        "n": 3,
+        "excludes_zero": true
+      },
+      "vs_random_det": {
+        "mean": -0.12,
+        "ci95": [
+          -0.4129,
+          0.1729
+        ],
+        "n": 3,
+        "excludes_zero": false
+      },
+      "tv_mean": 0.112459,
+      "responsive_seeds": 2
+    },
+    "dt": {
+      "n_seeds": 3,
+      "stoch_mean": 2.6,
+      "stoch_ci95": [
+        1.4637,
+        3.7363
+      ],
+      "det_mean": 1.97,
+      "det_ci95": [
+        1.0204,
+        2.9196
+      ],
+      "vs_random_stoch": {
+        "mean": 0.9267,
+        "ci95": [
+          -0.3106,
+          2.1639
+        ],
+        "n": 3,
+        "excludes_zero": false
+      },
+      "vs_random_det": {
+        "mean": 0.2967,
+        "ci95": [
+          -0.1878,
+          0.7812
+        ],
+        "n": 3,
+        "excludes_zero": false
+      },
+      "tv_mean": 0.357112,
+      "responsive_seeds": 3
+    }
+  },
+  "per_seed": {
+    "bc": [
+      {
+        "seed": 42,
+        "wall_s": 7.8,
+        "stoch_unseen": 2.79,
+        "det_unseen": 1.66,
+        "random_floor": 1.73,
+        "stoch_minus_random": 1.06,
+        "det_minus_random": -0.07,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.210344,
+          "distinct_argmax_across_games": 4,
+          "responsive": true,
+          "note": "policy softmax"
+        }
+      },
+      {
+        "seed": 43,
+        "wall_s": 7.1,
+        "stoch_unseen": 2.22,
+        "det_unseen": 1.58,
+        "random_floor": 1.43,
+        "stoch_minus_random": 0.79,
+        "det_minus_random": 0.15,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.319488,
+          "distinct_argmax_across_games": 3,
+          "responsive": true,
+          "note": "policy softmax"
+        }
+      },
+      {
+        "seed": 44,
+        "wall_s": 7.2,
+        "stoch_unseen": 2.72,
+        "det_unseen": 1.78,
+        "random_floor": 1.86,
+        "stoch_minus_random": 0.86,
+        "det_minus_random": -0.08,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.143004,
+          "distinct_argmax_across_games": 4,
+          "responsive": true,
+          "note": "policy softmax"
+        }
+      }
+    ],
+    "iql": [
+      {
+        "seed": 42,
+        "wall_s": 23.1,
+        "stoch_unseen": 2.68,
+        "det_unseen": 1.79,
+        "random_floor": 1.73,
+        "stoch_minus_random": 0.95,
+        "det_minus_random": 0.06,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.191257,
+          "distinct_argmax_across_games": 3,
+          "responsive": true,
+          "note": "policy softmax"
+        }
+      },
+      {
+        "seed": 43,
+        "wall_s": 22.9,
+        "stoch_unseen": 1.88,
+        "det_unseen": 1.64,
+        "random_floor": 1.43,
+        "stoch_minus_random": 0.45,
+        "det_minus_random": 0.21,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.252545,
+          "distinct_argmax_across_games": 3,
+          "responsive": true,
+          "note": "policy softmax"
+        }
+      },
+      {
+        "seed": 44,
+        "wall_s": 23.9,
+        "stoch_unseen": 2.77,
+        "det_unseen": 1.94,
+        "random_floor": 1.86,
+        "stoch_minus_random": 0.91,
+        "det_minus_random": 0.08,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.348329,
+          "distinct_argmax_across_games": 4,
+          "responsive": true,
+          "note": "policy softmax"
+        }
+      }
+    ],
+    "cql": [
+      {
+        "seed": 42,
+        "wall_s": 11.6,
+        "stoch_unseen": 2.1,
+        "det_unseen": 1.74,
+        "random_floor": 1.73,
+        "stoch_minus_random": 0.37,
+        "det_minus_random": 0.01,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.090997,
+          "distinct_argmax_across_games": 4,
+          "responsive": false,
+          "note": "softmax over Q(s,a)"
+        }
+      },
+      {
+        "seed": 43,
+        "wall_s": 11.6,
+        "stoch_unseen": 1.64,
+        "det_unseen": 1.28,
+        "random_floor": 1.43,
+        "stoch_minus_random": 0.21,
+        "det_minus_random": -0.15,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.124953,
+          "distinct_argmax_across_games": 3,
+          "responsive": true,
+          "note": "softmax over Q(s,a)"
+        }
+      },
+      {
+        "seed": 44,
+        "wall_s": 11.6,
+        "stoch_unseen": 2.28,
+        "det_unseen": 1.64,
+        "random_floor": 1.86,
+        "stoch_minus_random": 0.42,
+        "det_minus_random": -0.22,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.121427,
+          "distinct_argmax_across_games": 4,
+          "responsive": true,
+          "note": "softmax over Q(s,a)"
+        }
+      }
+    ],
+    "dt": [
+      {
+        "seed": 42,
+        "wall_s": 24.3,
+        "stoch_unseen": 3.12,
+        "det_unseen": 2.22,
+        "random_floor": 1.73,
+        "stoch_minus_random": 1.39,
+        "det_minus_random": 0.49,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.389556,
+          "distinct_argmax_across_games": 4,
+          "responsive": true,
+          "note": "policy softmax"
+        }
+      },
+      {
+        "seed": 43,
+        "wall_s": 24.7,
+        "stoch_unseen": 2.42,
+        "det_unseen": 1.53,
+        "random_floor": 1.43,
+        "stoch_minus_random": 0.99,
+        "det_minus_random": 0.1,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.346044,
+          "distinct_argmax_across_games": 4,
+          "responsive": true,
+          "note": "policy softmax"
+        }
+      },
+      {
+        "seed": 44,
+        "wall_s": 24.8,
+        "stoch_unseen": 2.26,
+        "det_unseen": 2.16,
+        "random_floor": 1.86,
+        "stoch_minus_random": 0.4,
+        "det_minus_random": 0.3,
+        "response": {
+          "games": [
+            "maze",
+            "heist",
+            "bossfight",
+            "starpilot",
+            "dodgeball"
+          ],
+          "max_pairwise_tv": 0.335737,
+          "distinct_argmax_across_games": 4,
+          "responsive": true,
+          "note": "policy softmax"
+        }
+      }
+    ]
+  }
+}

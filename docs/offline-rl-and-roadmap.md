@@ -92,3 +92,22 @@ The primary leverage point was not accumulating more architectures, but rigorous
 > Note: the `ppo`=`rnd`=`ngu` equalities in the 🧠/⚡/🌎/🎲 rows above are not measured ties — `rnd`/`ngu` ran with their intrinsic bonus disabled by a network-geometry bug that was silently caught (section 3.6). Both arms have since been re-measured with corrected wrappers (item 7) and under the responsive recipe (item 8, §3.6.1 follow-up); these rows are kept as the archived pre-fix record.
 > Cross-sectional analysis (unified data, `275` models under the new protocol): **Global top-5: `mlp_vector 1.36` > `spatial 1.35` > `resnet18 1.33` > `lstm_attention 1.31` ≈ `aug_crop 1.31`** — all statistically indistinguishable (section 3.8; corrected 03/12/2026: this line omitted `resnet18` and printed `lstm_attention` as `1.34`). `starpilot_lstm_attention` remains the sole configuration leading all 4 scorecard axes within a single game; now tied in Performance with `cnn_spatial` (`2.63`). `resnet18` concedes the top spot of `dodgeball` to `cnn_mlp_vector` (`1.21` vs `1.07`). `ICM` leads `maze`/`heist` in final reward but trails in AUC. Generalization gap is ≈ `0`/negative across the vast majority — no memorization (exception: `maze` `+0.7~+0.8`).
 > 📌 **Note:** Values above correspond to the `30 eps` protocol; the definitive `100 eps` protocol (section 3.12) reinforces `mlp_vector` at the top (`1.43`), restores `resnet18` to the top of `dodgeball`, and equates `ICM` with vanilla `PPO` in `maze`/`heist`.
+
+### 6.3. Responsive, Floor-Audited Offline RL on Starpilot (`experiments/compare_offline_rl_responsive.py`, 14/12/2026)
+
+Section 6.1 left an open item: its `bossfight` dataset came from a state-independent action mixture, ran one seed on 20 episodes, never measured observation-conditioning, and landed at the random floor. `experiments/compare_offline_rl_responsive.py` closes that gap on `starpilot` (`easy`, `num_levels=200`):
+
+- **Teacher:** `ClassicCNN` PPO trained under the responsive `16×256` recipe (`200k` steps, seed `42`, `71.2 s`), verified at `3.35` stochastic / `2.28` deterministic over 100 unseen episodes and cross-game `TV = 0.4615` (`4/5` distinct argmax, responsive).
+- **Dataset:** `100,000` transitions (`1,065` episodes) collected by a `70%` teacher / `30%` uniform-random mixture (mean episode return `2.75`, p90 `6.6`, max `20.0`; DT conditioned on `target_rtg = 6.6`).
+- **Evaluation:** `3` seeds (`42–44`) × `3,000` gradient steps per method, evaluated on `100` unseen episodes (stochastic and deterministic, `seed+1000`), paired by seed against `results/random_floor_sb3.json` (`starpilot|easy`, mean `1.67` across seeds `42–44`), with cross-game TV measured on every trained model (`results/offline_rl_responsive.json`):
+
+| Method | Stoch unseen (3 seeds) | Stoch − random [95% CI] | Det unseen (3 seeds) | Cross-game TV mean | Responsive seeds |
+|---|---:|---|---:|---:|---:|
+| `DT` (Decision Transformer) | **2.60** [1.46, 3.74] | +0.93 [−0.31, 2.16] | **1.97** [1.02, 2.92] | **0.3571** | **3/3** |
+| `BC` (Behavioral Cloning) | 2.58 [1.80, 3.35] | **+0.90 [0.56, 1.25]** | 1.67 [1.42, 1.92] | 0.2243 | **3/3** |
+| `IQL` (Implicit Q-Learning) | 2.44 [1.23, 3.66] | **+0.77 [0.08, 1.46]** | 1.79 [1.42, 2.16] | 0.2640 | **3/3** |
+| `CQL` (Conservative Q-Learning) | 2.01 [1.19, 2.83] | **+0.33 [0.06, 0.61]** | 1.55 [0.95, 2.15] | 0.1125 | 2/3 |
+
+1. **Offline learners do read the screen and beat random when given a responsive dataset.** `11/12` runs clear `TV ≥ 0.1`, and `BC`, `IQL`, and `CQL` all beat the paired random floor on stochastic evaluation (`DT` matches `BC`'s mean at `2.60` with wider seed variance: `3.12 / 2.42 / 2.26`).
+2. **Deterministic evaluation collapses every method back to the random floor:** none of the four paired `det − random` intervals excludes zero, replicating §3.10.
+3. **No offline method beats the online teacher (`3.35`) or the dataset mean (`2.75`),** and `BC`, `IQL` and `DT` remain within seed noise of one another while `CQL` trails in both return (`2.01`) and Q-softmax response (`0.1125`).
