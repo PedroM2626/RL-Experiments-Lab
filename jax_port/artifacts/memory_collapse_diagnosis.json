@@ -1,0 +1,1791 @@
+{
+  "_provenance": {
+    "produced_by": "jax_port/diagnose_memory_collapse.py",
+    "protocol": "distribution_mode=memory, 200000 steps, 100 unseen eval eps, seeds [42, 43, 44]",
+    "question": "disambiguate section 15.7 zero-carry recurrent probe (warm0 vs warm16) and isolate the causes of the miner memory collapse for recurrent_s5 and regularized_recurrent_lstm"
+  },
+  "birth_signal_stats": {
+    "classic": {
+      "feature_cross_frame_std_mean": 0.036309,
+      "feature_abs_max": 0.82485
+    },
+    "recurrent_lstm": {
+      "feature_cross_frame_std_mean": 0.004064,
+      "feature_abs_max": 0.074865
+    },
+    "regularized_recurrent_lstm": {
+      "feature_cross_frame_std_mean": 0.166458,
+      "feature_abs_max": 3.160275
+    },
+    "recurrent_lstm_ln_only": {
+      "feature_cross_frame_std_mean": 0.166458,
+      "feature_abs_max": 3.160275
+    },
+    "recurrent_lstm_adamw_only": {
+      "feature_cross_frame_std_mean": 0.004064,
+      "feature_abs_max": 0.074865
+    },
+    "recurrent_s5": {
+      "feature_cross_frame_std_mean": 0.0,
+      "feature_abs_max": 5e-06
+    },
+    "recurrent_s5_scaled": {
+      "feature_cross_frame_std_mean": 0.010731,
+      "feature_abs_max": 0.176532
+    }
+  },
+  "summary": {
+    "miner": {
+      "classic": {
+        "n": 3,
+        "eval_mean": 6.37,
+        "eval_ci95": [
+          1.6776,
+          11.0624
+        ],
+        "tv0_mean": 0.376091
+      },
+      "recurrent_lstm": {
+        "n": 3,
+        "eval_mean": 5.4267,
+        "eval_ci95": [
+          3.4391,
+          7.4142
+        ],
+        "tv0_mean": 0.166116,
+        "tv16_random_mean": 0.441393,
+        "tv16_policy_mean": 0.550146
+      },
+      "regularized_recurrent_lstm": {
+        "n": 3,
+        "eval_mean": 1.74,
+        "eval_ci95": [
+          1.029,
+          2.451
+        ],
+        "tv0_mean": 0.366269,
+        "tv16_random_mean": 0.520579,
+        "tv16_policy_mean": 0.535413
+      },
+      "recurrent_lstm_ln_only": {
+        "n": 3,
+        "eval_mean": 1.5833,
+        "eval_ci95": [
+          0.8167,
+          2.35
+        ],
+        "tv0_mean": 0.457755,
+        "tv16_random_mean": 0.510371,
+        "tv16_policy_mean": 0.515917
+      },
+      "recurrent_lstm_adamw_only": {
+        "n": 3,
+        "eval_mean": 5.4667,
+        "eval_ci95": [
+          3.7573,
+          7.1761
+        ],
+        "tv0_mean": 0.212832,
+        "tv16_random_mean": 0.475212,
+        "tv16_policy_mean": 0.497149
+      },
+      "recurrent_s5": {
+        "n": 3,
+        "eval_mean": 1.0133,
+        "eval_ci95": [
+          0.676,
+          1.3506
+        ],
+        "tv0_mean": 0.009061,
+        "tv16_random_mean": 0.029954,
+        "tv16_policy_mean": 0.030123
+      },
+      "recurrent_s5_scaled": {
+        "n": 3,
+        "eval_mean": 6.51,
+        "eval_ci95": [
+          3.335,
+          9.685
+        ],
+        "tv0_mean": 0.140051,
+        "tv16_random_mean": 0.332998,
+        "tv16_policy_mean": 0.327557
+      }
+    },
+    "dodgeball": {
+      "recurrent_s5": {
+        "n": 3,
+        "eval_mean": 1.1267,
+        "eval_ci95": [
+          0.9259,
+          1.3275
+        ],
+        "tv0_mean": 0.000494,
+        "tv16_random_mean": 0.00101,
+        "tv16_policy_mean": 0.000984
+      },
+      "recurrent_s5_scaled": {
+        "n": 3,
+        "eval_mean": 1.32,
+        "eval_ci95": [
+          0.8408,
+          1.7992
+        ],
+        "tv0_mean": 0.142892,
+        "tv16_random_mean": 0.321057,
+        "tv16_policy_mean": 0.351189
+      },
+      "recurrent_lstm": {
+        "n": 3,
+        "eval_mean": 1.3133,
+        "eval_ci95": [
+          1.0222,
+          1.6045
+        ],
+        "tv0_mean": 0.089016,
+        "tv16_random_mean": 0.214132,
+        "tv16_policy_mean": 0.211892
+      }
+    }
+  },
+  "cells": [
+    {
+      "arm": "classic",
+      "game": "miner",
+      "seed": 42,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 26.6,
+      "train_ret20": 5.45,
+      "eval_unseen": 6.91,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "observation": "pixels",
+        "max_pairwise_tv": 0.341432,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.22904,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "classic",
+      "game": "miner",
+      "seed": 43,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 23.8,
+      "train_ret20": 8.75,
+      "eval_unseen": 7.93,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "observation": "pixels",
+        "max_pairwise_tv": 0.396461,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.27487,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "classic",
+      "game": "miner",
+      "seed": 44,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 23.0,
+      "train_ret20": 4.0,
+      "eval_unseen": 4.27,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "observation": "pixels",
+        "max_pairwise_tv": 0.39038,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.18258,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm",
+      "game": "miner",
+      "seed": 42,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 34.2,
+      "train_ret20": 3.8,
+      "eval_unseen": 4.85,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.191837,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.18131,
+        "mem_norm_mean": 3.0321,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.484084,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.46079,
+        "mem_norm_mean": 9.97871,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.74108,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.4534,
+        "mem_norm_mean": 9.9742,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm",
+      "game": "miner",
+      "seed": 43,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 27.9,
+      "train_ret20": 4.9,
+      "eval_unseen": 5.09,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.097735,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.07063,
+        "mem_norm_mean": 2.46971,
+        "responsive": false
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.177967,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.23998,
+        "mem_norm_mean": 6.8462,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.256634,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.21844,
+        "mem_norm_mean": 6.59159,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm",
+      "game": "miner",
+      "seed": 44,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 26.5,
+      "train_ret20": 5.8,
+      "eval_unseen": 6.34,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.208775,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.24168,
+        "mem_norm_mean": 2.23081,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.662129,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.46587,
+        "mem_norm_mean": 7.22545,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.652723,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.44549,
+        "mem_norm_mean": 7.32281,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "regularized_recurrent_lstm",
+      "game": "miner",
+      "seed": 42,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 27.7,
+      "train_ret20": 1.65,
+      "eval_unseen": 1.71,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.356766,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.09542,
+        "mem_norm_mean": 11.48753,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.419115,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.04449,
+        "mem_norm_mean": 14.58137,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.422507,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.07148,
+        "mem_norm_mean": 15.20778,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "regularized_recurrent_lstm",
+      "game": "miner",
+      "seed": 43,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 26.1,
+      "train_ret20": 2.05,
+      "eval_unseen": 2.04,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.461914,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.256,
+        "mem_norm_mean": 11.67478,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.51868,
+        "distinct_argmax_across_games": 5,
+        "v_std_across_games": 0.14013,
+        "mem_norm_mean": 17.80634,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.564243,
+        "distinct_argmax_across_games": 5,
+        "v_std_across_games": 0.12945,
+        "mem_norm_mean": 17.98184,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "regularized_recurrent_lstm",
+      "game": "miner",
+      "seed": 44,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 35.1,
+      "train_ret20": 1.9,
+      "eval_unseen": 1.47,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.280126,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.07249,
+        "mem_norm_mean": 11.46148,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.623941,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.10901,
+        "mem_norm_mean": 15.23142,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.619489,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.0449,
+        "mem_norm_mean": 15.59911,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm_ln_only",
+      "game": "miner",
+      "seed": 42,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 36.6,
+      "train_ret20": 1.6,
+      "eval_unseen": 1.72,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.534148,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.155,
+        "mem_norm_mean": 11.49732,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.564921,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.12696,
+        "mem_norm_mean": 15.24814,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.572104,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.17833,
+        "mem_norm_mean": 15.77442,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm_ln_only",
+      "game": "miner",
+      "seed": 43,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 29.3,
+      "train_ret20": 1.65,
+      "eval_unseen": 1.8,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.411286,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.21119,
+        "mem_norm_mean": 11.54123,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.469527,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.16019,
+        "mem_norm_mean": 17.30192,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.467214,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.17368,
+        "mem_norm_mean": 17.57582,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm_ln_only",
+      "game": "miner",
+      "seed": 44,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 29.4,
+      "train_ret20": 0.9,
+      "eval_unseen": 1.23,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.42783,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.12423,
+        "mem_norm_mean": 11.42281,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.496666,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.078,
+        "mem_norm_mean": 15.63409,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.508432,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.07362,
+        "mem_norm_mean": 16.35426,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm_adamw_only",
+      "game": "miner",
+      "seed": 42,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 26.6,
+      "train_ret20": 3.8,
+      "eval_unseen": 4.69,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.250263,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.23321,
+        "mem_norm_mean": 3.00046,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.604502,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.53735,
+        "mem_norm_mean": 9.88657,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.605507,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.51604,
+        "mem_norm_mean": 9.80346,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm_adamw_only",
+      "game": "miner",
+      "seed": 43,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 25.3,
+      "train_ret20": 8.1,
+      "eval_unseen": 6.0,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.133294,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.12968,
+        "mem_norm_mean": 3.04829,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.33979,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.36019,
+        "mem_norm_mean": 8.93728,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.40325,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.35942,
+        "mem_norm_mean": 9.17683,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm_adamw_only",
+      "game": "miner",
+      "seed": 44,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 24.0,
+      "train_ret20": 6.85,
+      "eval_unseen": 5.71,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.254938,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.27848,
+        "mem_norm_mean": 3.12283,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.481344,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.35738,
+        "mem_norm_mean": 9.72901,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.48269,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.34585,
+        "mem_norm_mean": 9.76554,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_s5",
+      "game": "miner",
+      "seed": 42,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 29.8,
+      "train_ret20": 1.9,
+      "eval_unseen": 1.14,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.027154,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.00346,
+        "mem_norm_mean": 8.48217,
+        "responsive": false
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.089807,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.01065,
+        "mem_norm_mean": 13.37396,
+        "responsive": false
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.090313,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.01214,
+        "mem_norm_mean": 12.80429,
+        "responsive": false
+      }
+    },
+    {
+      "arm": "recurrent_s5",
+      "game": "miner",
+      "seed": 43,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 34.2,
+      "train_ret20": 1.25,
+      "eval_unseen": 0.87,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 1.1e-05,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 1e-05,
+        "mem_norm_mean": 0.08763,
+        "responsive": false
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 2.2e-05,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 1e-05,
+        "mem_norm_mean": 0.14259,
+        "responsive": false
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 2.1e-05,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 2e-05,
+        "mem_norm_mean": 0.13719,
+        "responsive": false
+      }
+    },
+    {
+      "arm": "recurrent_s5",
+      "game": "miner",
+      "seed": 44,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 31.8,
+      "train_ret20": 1.9,
+      "eval_unseen": 1.03,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 1.7e-05,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 1e-05,
+        "mem_norm_mean": 0.09906,
+        "responsive": false
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 3.4e-05,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 3e-05,
+        "mem_norm_mean": 0.15534,
+        "responsive": false
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 3.4e-05,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 3e-05,
+        "mem_norm_mean": 0.15088,
+        "responsive": false
+      }
+    },
+    {
+      "arm": "recurrent_s5_scaled",
+      "game": "miner",
+      "seed": 42,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 32.3,
+      "train_ret20": 4.7,
+      "eval_unseen": 5.14,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.111279,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.09631,
+        "mem_norm_mean": 0.97253,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.293642,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.2657,
+        "mem_norm_mean": 2.09251,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.281689,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.2626,
+        "mem_norm_mean": 2.10535,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_s5_scaled",
+      "game": "miner",
+      "seed": 43,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 27.8,
+      "train_ret20": 6.95,
+      "eval_unseen": 6.72,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.132432,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.20213,
+        "mem_norm_mean": 1.374,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.349091,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.47612,
+        "mem_norm_mean": 2.82506,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.343593,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.45057,
+        "mem_norm_mean": 2.80452,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_s5_scaled",
+      "game": "miner",
+      "seed": 44,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 26.3,
+      "train_ret20": 8.05,
+      "eval_unseen": 7.67,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.176441,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.06795,
+        "mem_norm_mean": 1.69554,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.35626,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.16997,
+        "mem_norm_mean": 3.20945,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.357389,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.12839,
+        "mem_norm_mean": 3.23414,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_s5",
+      "game": "dodgeball",
+      "seed": 42,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 26.6,
+      "train_ret20": 1.3,
+      "eval_unseen": 1.08,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.001471,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.0,
+        "mem_norm_mean": 0.33301,
+        "responsive": false
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.003007,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.00025,
+        "mem_norm_mean": 0.54691,
+        "responsive": false
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.002929,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.00024,
+        "mem_norm_mean": 0.55044,
+        "responsive": false
+      }
+    },
+    {
+      "arm": "recurrent_s5",
+      "game": "dodgeball",
+      "seed": 43,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 26.7,
+      "train_ret20": 0.7,
+      "eval_unseen": 1.22,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 9e-06,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 1e-05,
+        "mem_norm_mean": 0.08247,
+        "responsive": false
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 1.7e-05,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 2e-05,
+        "mem_norm_mean": 0.13546,
+        "responsive": false
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 1.6e-05,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 2e-05,
+        "mem_norm_mean": 0.13768,
+        "responsive": false
+      }
+    },
+    {
+      "arm": "recurrent_s5",
+      "game": "dodgeball",
+      "seed": 44,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 27.0,
+      "train_ret20": 1.1,
+      "eval_unseen": 1.08,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 3e-06,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.0,
+        "mem_norm_mean": 0.06699,
+        "responsive": false
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 6e-06,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 1e-05,
+        "mem_norm_mean": 0.1057,
+        "responsive": false
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 6e-06,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 1e-05,
+        "mem_norm_mean": 0.10826,
+        "responsive": false
+      }
+    },
+    {
+      "arm": "recurrent_s5_scaled",
+      "game": "dodgeball",
+      "seed": 42,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 28.8,
+      "train_ret20": 0.9,
+      "eval_unseen": 1.46,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.14956,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.0844,
+        "mem_norm_mean": 1.1623,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.295556,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.16374,
+        "mem_norm_mean": 2.62225,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.295309,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.16775,
+        "mem_norm_mean": 2.59399,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_s5_scaled",
+      "game": "dodgeball",
+      "seed": 43,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 36.2,
+      "train_ret20": 1.3,
+      "eval_unseen": 1.4,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.166201,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.06948,
+        "mem_norm_mean": 1.19257,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.397321,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.06569,
+        "mem_norm_mean": 2.67828,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.45709,
+        "distinct_argmax_across_games": 4,
+        "v_std_across_games": 0.06213,
+        "mem_norm_mean": 2.80276,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_s5_scaled",
+      "game": "dodgeball",
+      "seed": 44,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 37.1,
+      "train_ret20": 1.8,
+      "eval_unseen": 1.1,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.112916,
+        "distinct_argmax_across_games": 3,
+        "v_std_across_games": 0.08149,
+        "mem_norm_mean": 1.0051,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.270294,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.13349,
+        "mem_norm_mean": 2.12018,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.301169,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.15027,
+        "mem_norm_mean": 2.20375,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm",
+      "game": "dodgeball",
+      "seed": 42,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 34.5,
+      "train_ret20": 1.1,
+      "eval_unseen": 1.4,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.082916,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.07896,
+        "mem_norm_mean": 5.90744,
+        "responsive": false
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.199147,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.16595,
+        "mem_norm_mean": 38.22053,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.198761,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.15576,
+        "mem_norm_mean": 41.78423,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm",
+      "game": "dodgeball",
+      "seed": 43,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 29.0,
+      "train_ret20": 0.8,
+      "eval_unseen": 1.36,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.100363,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.07555,
+        "mem_norm_mean": 4.51465,
+        "responsive": true
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.114485,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.03909,
+        "mem_norm_mean": 18.4407,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.11418,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.03182,
+        "mem_norm_mean": 21.25281,
+        "responsive": true
+      }
+    },
+    {
+      "arm": "recurrent_lstm",
+      "game": "dodgeball",
+      "seed": 44,
+      "distribution": "memory",
+      "timesteps": 204800,
+      "wall_s": 27.4,
+      "train_ret20": 2.1,
+      "eval_unseen": 1.18,
+      "probe_warm0": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 0,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.083769,
+        "distinct_argmax_across_games": 1,
+        "v_std_across_games": 0.0561,
+        "mem_norm_mean": 2.55115,
+        "responsive": false
+      },
+      "probe_warm16_random": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "random",
+        "max_pairwise_tv": 0.328763,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.08211,
+        "mem_norm_mean": 6.2296,
+        "responsive": true
+      },
+      "probe_warm16_policy": {
+        "games": [
+          "maze",
+          "heist",
+          "bossfight",
+          "starpilot",
+          "dodgeball"
+        ],
+        "warm_steps": 16,
+        "warm_policy": "policy",
+        "max_pairwise_tv": 0.322735,
+        "distinct_argmax_across_games": 2,
+        "v_std_across_games": 0.1332,
+        "mem_norm_mean": 6.17294,
+        "responsive": true
+      }
+    }
+  ]
+}

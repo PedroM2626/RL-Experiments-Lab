@@ -107,6 +107,65 @@ def cross_game_response(state, forward_fn, mode, games=None, probe_seed=1042,
     return out
 
 
+def cross_game_response_recurrent(state, forward_fn, mem_shape, games=None, probe_seed=1042,
+                                  device=None, warm_steps=16, warm_policy="random"):
+    """Cross-game response for a step-carry recurrent policy after warming its carry.
+
+    Section 15.7 noted that feeding one initial frame with a zero carry cannot separate a
+    blind policy from a recurrence whose first step is insensitive at h_0 = 0. Stepping each
+    probe game for `warm_steps` frames before reading the action distribution separates the
+    two: `warm_policy="random"` feeds every model the exact same seeded trajectory per game;
+    `warm_policy="policy"` warms the carry with the policy's own greedy actions.
+    """
+    from procgen import ProcgenGym3Env  # lazy: numpy-only users must not need it
+
+    from jax_port.train import get_obs
+    games = tuple(games) if games else GAMES_FOR_CROSS_CHECK
+    device = device or jax.devices()[0]
+    L, D = mem_shape
+    probs, values, mem_norms = [], [], []
+    for gi, g in enumerate(games):
+        env = ProcgenGym3Env(num=1, env_name=g, num_levels=0,
+                             distribution_mode="easy", rand_seed=probe_seed)
+        _, obs_d, _ = env.observe()
+        obs = get_obs(obs_d, "pixels")
+        mem = np.zeros((1, L, D), np.float32)
+        rng = np.random.default_rng(probe_seed + gi)
+        logits, value = None, None
+        for step in range(warm_steps + 1):
+            ob = preprocess(jnp.asarray(obs, device=device))
+            logits, value, new_mem = forward_fn(state[0], ob, jnp.asarray(mem, device=device))
+            jax.block_until_ready(logits)
+            mem = np.array(new_mem)
+            if step < warm_steps:
+                if warm_policy == "policy":
+                    act = np.asarray(jnp.argmax(logits, axis=-1), dtype=np.int32)
+                else:
+                    act = np.array([int(rng.integers(0, 15))], dtype=np.int32)
+                env.act(act)
+                _, obs_d, first = env.observe()
+                obs = get_obs(obs_d, "pixels")
+                if bool(np.asarray(first)[0]):
+                    mem[:] = 0.0
+        env.close()
+        p = np.asarray(jax.nn.softmax(logits, axis=-1))[0]
+        probs.append(p / p.sum())
+        values.append(float(np.asarray(value)[0]))
+        mem_norms.append(float(np.linalg.norm(mem)))
+    P = np.stack(probs)
+    tv = tv_max_pairwise(P)
+    return {
+        "games": list(games),
+        "warm_steps": int(warm_steps),
+        "warm_policy": warm_policy,
+        "max_pairwise_tv": round(tv, 6),
+        "distinct_argmax_across_games": int(len(set(int(x) for x in P.argmax(1)))),
+        "v_std_across_games": round(float(np.std(values)), 5),
+        "mem_norm_mean": round(float(np.mean(mem_norms)), 5),
+        "responsive": bool(tv >= RESPONSIVE_TV),
+    }
+
+
 def main():
     from jax_port.train import build_parser, train
     ap = build_parser()

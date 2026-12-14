@@ -533,6 +533,29 @@ The temporal results of §15.4.6–§15.4.9 had one weakness: they were run on r
 
 **What this does not show.** 200k and 1M steps are far below the budgets the literature uses for memory tasks; at 1M only one recurrent arm was run, with three seeds; one network size per arm; no recurrent-specific hyperparameter tuning. Taking the first completed episodes favours short ones; it is the grid's protocol and is applied to random and trained policies alike, and replacing it by an equal number of episodes per environment moves the random score by at most 0.3 in these games (`result_equal_quota_40_per_env`), without changing which games have an arm above it. The random floor was applied here to the grids of this section, §15.4.6–§15.4.9 and §15.8; the remaining published return tables of the study were subsequently audited against a random policy as well (`results/random_floor_audit.json`, 03/12/2026; README §0 item 3 and §9). The honest reading: where something is learned in `memory` mode at these budgets, no memory arm beats the stateless one and on `miner` all are worse; on the other three games the study cannot say anything about memory.
 
+#### 15.7.1. Diagnosis of the Zero-Carry Probe and the `miner` Collapse (14/12/2026, `jax_port/artifacts/memory_collapse_diagnosis.json`)
+
+Two questions were left open above: (1) whether `recurrent_s5`'s near-zero cross-game TV was an artifact of probing a recurrent network with a zero initial carry or genuine blindness, and (2) why `recurrent_s5` (`1.16`) and `regularized_recurrent_lstm` (`1.54`) fell to the random floor (`1.22`) on `miner` while `classic` (`6.96`) and `recurrent_lstm` (`5.95`) learned. `jax_port/diagnose_memory_collapse.py` ran controlled 200k-step ablations (`distribution_mode="memory"`, seeds `42–44`, 100 unseen eval episodes; 30 cells total) without altering any published arm in `jax_port/recurrent_step.py`, and attached `cross_game_response_recurrent` (`jax_port/response.py`) at both `warm_steps=0` (zero carry) and `warm_steps=16` (16-step carry warm-up with fixed random actions or policy greedy actions):
+
+| Game | Arm | Eval unseen (3 seeds) | `tv0` (zero carry) | `tv16` (random warm-up) | `tv16` (policy warm-up) |
+|---|---|---:|---:|---:|---:|
+| `miner` | `classic` | 6.37 [1.68, 11.06] | 0.3761 | — | — |
+| `miner` | `recurrent_lstm` | 5.43 [3.44, 7.41] | 0.1661 | 0.4414 | 0.5501 |
+| `miner` | `recurrent_lstm_adamw_only` | 5.47 [3.76, 7.18] | 0.2128 | 0.4752 | 0.4971 |
+| `miner` | `recurrent_lstm_ln_only` | **1.58** [0.82, 2.35] | 0.4578 | 0.5104 | 0.5159 |
+| `miner` | `regularized_recurrent_lstm` | **1.74** [1.03, 2.45] | 0.3663 | 0.5206 | 0.5354 |
+| `miner` | `recurrent_s5` (published) | **1.01** [0.68, 1.35] | 0.0091 | 0.0300 | 0.0301 |
+| `miner` | `recurrent_s5_scaled` (fix) | **6.51** [3.34, 9.69] | 0.1401 | 0.3330 | 0.3276 |
+| `dodgeball` | `recurrent_s5` (published) | 1.13 [0.93, 1.33] | 0.0005 | 0.0010 | 0.0010 |
+| `dodgeball` | `recurrent_s5_scaled` (fix) | 1.32 [0.84, 1.80] | 0.1429 | 0.3211 | 0.3512 |
+| `dodgeball` | `recurrent_lstm` | 1.31 [1.02, 1.60] | 0.0890 | 0.2141 | 0.2119 |
+
+Three mechanisms separate cleanly:
+
+1. **`recurrent_s5`'s blindness was real — an initialization-attenuation defect.** In Flax, `nn.initializers.normal()` defaults to `stddev=0.01`. Cascading two `S5StepLayer`s with `B, C ~ normal(0.01)` and `D_skip = 0` attenuates activations at birth by four orders of magnitude (`feature_cross_frame_std_mean = 0.000000`, `feature_abs_max = 5e-6`, against `0.0363` / `0.825` for `classic`). Even after 16 warm-up steps, published `recurrent_s5` stays blind (`tv16 = 0.0000` on seeds 43–44 in both games; its `1.13` on `dodgeball` is a blind-policy marginal above random `0.65`, mirroring §3.6.2). Replacing `B, C` with `lecun_normal()` and `D_skip = 1` (`recurrent_s5_scaled`, birth `abs_max = 0.177`) rescues every seed: `miner` jumps from `1.01` to **`6.51`** (matching `classic`'s `6.37`) and `tv16` rises to `0.33`.
+2. **The zero-carry probe underestimates healthy recurrent policies by `~2–3×`.** On `dodgeball`, `recurrent_lstm` sits below the `0.1` threshold at `warm_steps=0` (`tv0 = 0.0890`) yet clears it on all 3 seeds after 16 warm-up steps (`tv16 = 0.2141`); on `miner` it climbs from `0.1661` to `0.4414`–`0.5501`. Zero-carry probes are therefore conservative lower bounds on recurrent conditioning, not exact equivalents of feedforward probes.
+3. **`regularized_recurrent_lstm`'s `miner` collapse is caused entirely by `LayerNorm` on the hidden carry, not `AdamW`.** Removing `LayerNorm` while keeping `AdamW(wd=1e-4)` (`recurrent_lstm_adamw_only`) scores `5.47`, identical to `recurrent_lstm` (`5.43`). Keeping `LayerNorm` with plain `Adam` (`recurrent_lstm_ln_only`) reproduces the full collapse (`1.58` vs `1.74`), even though the policy reads its screen (`tv0 = 0.4578`, `tv16 = 0.5104`): normalizing `h_new` inflates birth feature scale `40×` (`0.0041 → 0.1665`, `abs_max 0.075 → 3.16`) and destroys hidden-state magnitude information across steps.
+
 ### 15.8. Procgen `exploration` Mode: a Floor, so No Test of the Curiosity Bonuses (02/12/2026, `jax_port/artifacts/memory_exploration_grid.json`)
 
 `distribution_mode="exploration"` pins one fixed, hard level per game (`jax_port/procgen_kwargs.py` rejects `num_levels`/`start_level` there and records the mode in each cell), which is the setting the curiosity bonuses (ICM, RND, NGU; §15.4.4) were designed for: one level, sparse reward, no generalization to confound the effect. Protocol: `ppo` and the three bonuses at `β = 0.01` × `maze`, `heist`, `jumper` × seeds 42–46 × 300k steps (60 cells, `--suite exploration_mode`). `eval` is on **the training level**: this mode has no unseen levels, so none of its numbers is a generalization measure and none is comparable with the other grids.
