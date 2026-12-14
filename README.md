@@ -108,7 +108,8 @@ The study is long; this page carries its conclusions, scorecard, methodology and
 | [docs/jax-port.md](docs/jax-port.md) | §13–§16 | The JAX port: scope, trajectory, parity, full grid, temporal results, the port grid under the response measure (§15.5), MARL under a positive control (§15.6, which retracts the SMAX win-rates of §15.4.5), and the Procgen `memory` and `exploration` modes (§15.7–§15.8) with a random-policy floor that retracts or qualifies the temporal results of §15.4.6–§15.4.9 |
 | [docs/marl-and-rliable.md](docs/marl-and-rliable.md) | §17–§18 | MARL buffer alignment; RLiable protocol and normalization |
 | [docs/verification.md](docs/verification.md) | §19–§20 | Test suites; legacy continuous-control prototypes |
-| [docs/symbolic-regression.md](docs/symbolic-regression.md) | §21 | Symbolic regression as system identification, of the return, of the response (§21.9), and audited against the random floor (§21.10) |
+| [docs/symbolic-regression.md](docs/symbolic-regression.md) | §21 | Symbolic regression as system identification, of the return, of the response (§21.9), audited against the random floor (§21.10), and validated out of support at 1.0M–1.25M steps (§21.11) |
+| [paper/main.tex](paper/main.tex) | — | Reproducible LaTeX technical preprint generated directly from committed artifacts (`reporting/build_paper.py --check`) |
 
 ## 1. Methodology
 
@@ -178,8 +179,10 @@ py -3.10 -m analysis.run_rliable_eval  # IQM / trimmed mean / stratified bootstr
 py -3.10 -m analysis.symbolic_regression  # system identification over the 825 committed port cells -> results/symbolic_regression.json + 3 figures (section 21)
 py -3.10 -m analysis.response_identification  # section 21 re-asked with the response as the target, on the SB3 16x256 grid and the port response grid -> results/response_identification.json (section 21.9); --check re-verifies
 py -3.10 -m analysis.audit_symbolic_regression_floor  # section 21's 825 rows audited against the random-policy floor -> results/symbolic_regression_floor_audit.json (section 21.10); --check re-verifies
+py -3.10 -m analysis.summarize_response_extrapolation  # out-of-support validation of section 21.9's response law at 1M/1.25M steps -> results/response_extrapolation.json (section 21.11); --check re-verifies
+py -3.10 -m reporting.build_paper  # regenerates paper/main.tex directly from committed artifacts; --check re-verifies
 py -3.10 -m reporting.report_figures  # Rebuilds figures 4.1/4.2 from results/legacy_records.json; prints which of the other 11 need a re-run
-py -3.10 -m pytest tests -q  # 439 tests: extractors, SB3 integration, bonuses, world models, aggregation, provenance, published-number gates, committed analysis files, the response/occlusion/mlp_scaled/exploration/vae_clamped/vit_tokens/port-response/response-identification/random-floor/symbolic-regression-floor artifacts and the claims of section 0
+py -3.10 -m pytest tests -q  # 450 tests: extractors, SB3 integration, bonuses, world models, aggregation, provenance, published-number gates, committed analysis files, the response/occlusion/mlp_scaled/exploration/vae_clamped/vit_tokens/port-response/response-identification/random-floor/symbolic-regression-floor/extrapolation/memory-diagnosis/offline-responsive/preprint/citation artifacts and the claims of section 0
 py -3.10 -m experiments.probe_actions  # Action space probing (basis for HRL skills)
 py -3.10 -m diagnostics.audit_suite_validity --game starpilot  # All 16 published arms x the cross-game response (section 3.6.2): 1.6M steps, ~2.9 h, ~10 min/arm; resume-safe, writes results/suite_validity_starpilot.json one arm at a time
 bash scripts/run_suite_validity.sh starpilot bossfight dodgeball  # The same audit over several games: one process per arm (the cffi deadlock note below), 3 workers, then fuses results/suite_validity_<game>.json -- the 48 cells of section 3.6.2 took 8.08 h

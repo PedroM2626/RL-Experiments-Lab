@@ -228,3 +228,23 @@ Sections 21.1–21.6 fitted P1, P2 and P3 to the 825 port cells using raw unseen
 | `analysis/audit_symbolic_regression_floor.py` | producer: pairs all 825 §21 rows with their random floor and re-evaluates P1/P2/P3; `--check` re-derives and compares |
 | `results/symbolic_regression_floor_audit.json` | coverage, pooled/per-game P1 on raw vs excess and above-random rows, P2 learned-vs-floor split, P3 above-only |
 | `tests/test_symbolic_regression_floor.py` | gates the artifact's freshness and every number quoted in this subsection |
+
+### 21.11. Out-of-Support Validation of the Response Budget Law (`analysis/summarize_response_extrapolation.py`, 14/12/2026)
+
+Section 21.9 inverted its 100k–500k log-linear response fits to predict where `classic` and `cbam` reach mean cross-game TV `0.5`: `826k` and `765k` on `bossfight`, and `1.59M` and `1.15M` on `dodgeball` — `1.5×–3.2×` beyond the `500k` training support. To test those extrapolations directly, `experiments/run_grid_nenv16.py` trained `20` new 5-seed cells under the identical `16×256` recipe: `classic` and `cbam` on `bossfight` at `1,000,000` steps (`results/suite_validity_nenv16_1m_bossfight.json`, `46.5 min` wall) and on `dodgeball` at `1,250,000` steps (`results/suite_validity_nenv16_1250k_dodgeball.json`, `57.1 min` wall), summarized in `results/response_extrapolation.json`:
+
+| Arm | Game | Test budget | TV @ 500k | Predicted TV (from §21.9) | Measured TV [95 % CI] (5 seeds) | Error (meas − pred) | Inside 95 % CI? |
+|---|---|---:|---:|---:|---|---:|---|
+| `classic` | `bossfight` | `1.00M` | 0.4415 | 0.5223 | **0.5998** [0.4982, 0.7015] | +0.0775 | **yes** |
+| `cbam` | `bossfight` | `1.00M` | 0.4398 | 0.5379 | **0.5002** [0.3999, 0.6006] | −0.0377 | **yes** |
+| `classic` | `dodgeball` | `1.25M` | 0.3506 | 0.4691 | **0.5984** [0.4615, 0.7352] | +0.1293 | **yes** |
+| `cbam` | `dodgeball` | `1.25M` | 0.3943 | 0.5114 | **0.5068** [0.3933, 0.6203] | **−0.0046** | **yes** |
+
+- **All `4/4` out-of-support predictions land inside their measured 5-seed 95 % confidence intervals** (`MAE = 0.0623`), and all `4/4` arms deepen monotonically past `500k` (all `20/20` cells between TV `0.411` and `0.757`).
+- **Return still stays noisy at 1M–1.25M steps:** on `bossfight` (`1M`), `classic` averages `0.46` (`[−0.27, 1.19]`) and `cbam` `0.52` (`[−0.36, 1.40]`); on `dodgeball` (`1.25M`), `classic` averages `0.52` and `cbam` `0.64`. The response law predicts out of support; return does not.
+
+| Artifact | Content |
+|---|---|
+| `analysis/summarize_response_extrapolation.py` | folds the 1M `bossfight` and 1.25M `dodgeball` fusions against §21.9's log-linear predictions; `--check` re-verifies |
+| `results/response_extrapolation.json` | per-arm predictions, 5-seed measurements, 95 % CIs, errors, and monotonicity counts |
+| `tests/test_response_extrapolation.py` | gates the artifact's freshness, the `4/4` CI coverage, and `reporting/build_paper.py` |

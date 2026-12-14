@@ -1,0 +1,136 @@
+{
+  "_provenance": {
+    "produced_by": "analysis/summarize_response_extrapolation.py",
+    "inputs": [
+      "results/response_identification.json",
+      "results/suite_validity_nenv16_1m_bossfight.json",
+      "results/suite_validity_nenv16_1250k_dodgeball.json"
+    ],
+    "recipe": "n_envs=16 x n_steps=256, seeds 42-46",
+    "question": "does section 21.9's log-linear response law predict mean cross-game TV at 2.0x-2.5x beyond its 500k training support"
+  },
+  "arms": {
+    "bossfight": {
+      "classic": {
+        "budget": 1000000,
+        "n_seeds": 5,
+        "prior_500k_tv_mean": 0.4415,
+        "slope_per_decade_in_support": 0.2685,
+        "predicted_budget_for_tv_0p5": 826000,
+        "predicted_tv": 0.5223,
+        "measured_tv_mean": 0.5998,
+        "measured_tv_ci95": [
+          0.4982,
+          0.7015
+        ],
+        "measured_tv_per_seed": {
+          "42": 0.539706,
+          "43": 0.523988,
+          "44": 0.579848,
+          "45": 0.727225,
+          "46": 0.6284
+        },
+        "error_measured_minus_predicted": 0.0775,
+        "prediction_inside_ci95": true,
+        "monotone_above_500k": true,
+        "measured_return_10eps_mean": 0.46,
+        "measured_return_10eps_ci95": [
+          -0.2671,
+          1.1871
+        ]
+      },
+      "cbam": {
+        "budget": 1000000,
+        "n_seeds": 5,
+        "prior_500k_tv_mean": 0.4398,
+        "slope_per_decade_in_support": 0.3259,
+        "predicted_budget_for_tv_0p5": 765000,
+        "predicted_tv": 0.5379,
+        "measured_tv_mean": 0.5002,
+        "measured_tv_ci95": [
+          0.3999,
+          0.6006
+        ],
+        "measured_tv_per_seed": {
+          "42": 0.546166,
+          "43": 0.428317,
+          "44": 0.429686,
+          "45": 0.61634,
+          "46": 0.480591
+        },
+        "error_measured_minus_predicted": -0.0377,
+        "prediction_inside_ci95": true,
+        "monotone_above_500k": true,
+        "measured_return_10eps_mean": 0.52,
+        "measured_return_10eps_ci95": [
+          -0.364,
+          1.404
+        ]
+      }
+    },
+    "dodgeball": {
+      "classic": {
+        "budget": 1250000,
+        "n_seeds": 5,
+        "prior_500k_tv_mean": 0.3506,
+        "slope_per_decade_in_support": 0.2933,
+        "predicted_budget_for_tv_0p5": 1593000,
+        "predicted_tv": 0.4691,
+        "measured_tv_mean": 0.5984,
+        "measured_tv_ci95": [
+          0.4615,
+          0.7352
+        ],
+        "measured_tv_per_seed": {
+          "42": 0.607132,
+          "43": 0.507452,
+          "44": 0.482168,
+          "45": 0.757132,
+          "46": 0.637928
+        },
+        "error_measured_minus_predicted": 0.1293,
+        "prediction_inside_ci95": true,
+        "monotone_above_500k": true,
+        "measured_return_10eps_mean": 0.52,
+        "measured_return_10eps_ci95": [
+          0.1434,
+          0.8966
+        ]
+      },
+      "cbam": {
+        "budget": 1250000,
+        "n_seeds": 5,
+        "prior_500k_tv_mean": 0.3943,
+        "slope_per_decade_in_support": 0.3124,
+        "predicted_budget_for_tv_0p5": 1149000,
+        "predicted_tv": 0.5114,
+        "measured_tv_mean": 0.5068,
+        "measured_tv_ci95": [
+          0.3933,
+          0.6203
+        ],
+        "measured_tv_per_seed": {
+          "42": 0.4107,
+          "43": 0.529161,
+          "44": 0.636514,
+          "45": 0.530196,
+          "46": 0.427312
+        },
+        "error_measured_minus_predicted": -0.0046,
+        "prediction_inside_ci95": true,
+        "monotone_above_500k": true,
+        "measured_return_10eps_mean": 0.64,
+        "measured_return_10eps_ci95": [
+          0.3163,
+          0.9637
+        ]
+      }
+    }
+  },
+  "summary": {
+    "cells_tested": 20,
+    "mae_vs_prediction": 0.0623,
+    "within_ci95_count": 4,
+    "monotone_above_500k_count": 4
+  }
+}
