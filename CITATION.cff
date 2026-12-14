@@ -7,25 +7,47 @@ authors:
 repository-code: "https://github.com/PedroM2626/RL-Experiments-Lab"
 license: MIT
 version: "1.0"
-date-released: "2026-09-23"
+date-released: "2026-12-07"
 abstract: >-
-  Five-seed, five-game, 100k-step comparison of visual feature extractors,
-  world-model auxiliaries, augmentations, exploration bonuses and hierarchical
-  controllers on Procgen, with RLiable aggregation (IQM, stratified bootstrap
-  CIs, performance profiles, probability of improvement) and a JAX/Flax port of
-  the same protocol.
+  Five-seed, multi-game comparison of visual feature extractors, world-model
+  auxiliaries, augmentations, exploration bonuses, hierarchical controllers,
+  recurrent memory and MARL baselines in Procgen and SMAX across PyTorch/SB3
+  and a JAX/Flax port, including a diagnostic arc on observation-conditioning
+  collapse, cross-game response scorecards, random-policy floor audits,
+  RLiable aggregation, and symbolic-regression system identification.
 keywords:
   - reinforcement-learning
   - procgen
   - benchmark
   - generalization
   - world-models
+  - observation-conditioning
 references:
   - type: conference-paper
-    title: "Leveraging Averaged Structures and Regularized Sequence for Efficient Self-Supervised Visual Representation Learning"
+    title: "Leveraging Procedural Generation to Benchmark Reinforcement Learning"
+    authors:
+      - family-names: "Cobbe"
+        given-names: "Karl"
+      - family-names: "Hesse"
+        given-names: "Christopher"
+      - family-names: "Hilton"
+        given-names: "Jacob"
+      - family-names: "Schulman"
+        given-names: "John"
+    year: 2020
+    collection-title: "Proceedings of the 37th International Conference on Machine Learning (ICML)"
   - type: conference-paper
     title: "Deep Reinforcement Learning at the Edge of the Statistical Precipice"
-      authors:
-        - name: "Rishabh Agarwal et al."
-      year: 2021
-      booktitle: "NeurIPS"
+    authors:
+      - family-names: "Agarwal"
+        given-names: "Rishabh"
+      - family-names: "Schwarzer"
+        given-names: "Max"
+      - family-names: "Castro"
+        given-names: "Pablo Samuel"
+      - family-names: "Courville"
+        given-names: "Aaron"
+      - family-names: "Bellemare"
+        given-names: "Marc G."
+    year: 2021
+    collection-title: "Advances in Neural Information Processing Systems (NeurIPS)"
